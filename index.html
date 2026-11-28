@@ -8,111 +8,152 @@
 <title>Musik-Zentrale · Eltern-Dashboard</title>
 <style>
   :root{
-    --bg:#12141c; --card:#1c1f2b; --card2:#252938; --line:#2f3446;
-    --text:#eef0f6; --muted:#9aa1b5; --accent:#1ed760; --warn:#ffb547; --err:#ff6b6b;
-    --radius:18px;
+    --bg:#121212; --card:#181818; --card2:#242424; --hover:#2a2a2a; --line:#2e2e2e;
+    --text:#fff; --muted:#b3b3b3; --dim:#727272; --accent:#1ed760; --warn:#ffa42b; --err:#f15e6c;
+    --radius:10px;
   }
   *{box-sizing:border-box}
   html,body{margin:0;background:var(--bg);color:var(--text);
-    font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
-  header{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;
-    padding:calc(14px + env(safe-area-inset-top)) 18px 14px;background:rgba(18,20,28,.92);backdrop-filter:blur(8px);
-    border-bottom:1px solid var(--line)}
-  h1{font-size:20px;margin:0;font-weight:700;letter-spacing:.2px}
-  h1 small{display:block;font-size:12px;color:var(--muted);font-weight:500}
-  .iconbtn{width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:var(--card);
-    color:var(--text);font-size:19px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
-  .iconbtn:active{transform:scale(.95)}
-  main{padding:16px;display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));max-width:1100px;margin:0 auto}
-  .room{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;display:flex;flex-direction:column;gap:14px}
+    font-family:"Circular Std","Spotify Mix",system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    -webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased}
+  body{background:linear-gradient(180deg,#1f1f1f 0,#121212 320px) fixed}
+  svg{display:block}
+  header{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;
+    padding:calc(12px + env(safe-area-inset-top)) 18px 12px;background:rgba(18,18,18,.88);backdrop-filter:blur(12px)}
+  .brand{display:flex;align-items:center;gap:10px}
+  .logo{width:34px;height:34px;border-radius:50%;background:var(--accent);color:#000;display:flex;align-items:center;justify-content:center}
+  h1{font-size:19px;margin:0;font-weight:800;letter-spacing:-.3px}
+  h1 small{display:block;font-size:12px;color:var(--muted);font-weight:500;letter-spacing:0}
+  .iconbtn{width:40px;height:40px;border-radius:50%;border:none;background:rgba(0,0,0,.5);
+    color:var(--text);cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+  .iconbtn:hover{background:var(--hover)}
+  .iconbtn:active{transform:scale(.94)}
+  main{padding:8px 16px 32px;display:grid;gap:18px;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));max-width:1100px;margin:0 auto}
+  .greet{grid-column:1/-1;font-size:26px;font-weight:800;letter-spacing:-.5px;margin:6px 2px 0}
+
+  /* Zimmer-Karte */
+  .room{--rc:#535353;background:linear-gradient(180deg,var(--rc) 0%,rgba(24,24,24,1) 300px),var(--card);
+    border-radius:var(--radius);padding:16px;display:flex;flex-direction:column;gap:14px;overflow:hidden}
+  .room-main{display:flex;flex-direction:column;gap:14px}
   .room-head{display:flex;align-items:center;gap:12px}
-  .emoji{font-size:30px;width:50px;height:50px;border-radius:14px;background:var(--card2);display:flex;align-items:center;justify-content:center}
+  .avatar{font-size:24px;width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center;flex:none}
   .room-title{flex:1;min-width:0}
-  .room-title b{font-size:17px;display:block}
-  .room-title span{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
-  .dot{width:10px;height:10px;border-radius:50%;background:var(--muted);flex:none}
-  .dot.on{background:var(--accent);box-shadow:0 0 8px var(--accent)}
-  .dot.off{background:var(--err)}
-  .now{display:flex;gap:12px;align-items:center;background:var(--card2);border-radius:14px;padding:10px;min-height:76px}
-  .cover{width:56px;height:56px;border-radius:10px;background:#333 center/cover no-repeat;flex:none;display:flex;align-items:center;justify-content:center;font-size:22px;color:var(--muted)}
-  .track{min-width:0;flex:1}
-  .track b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .track span{display:block;font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .bar{height:4px;background:var(--line);border-radius:4px;margin-top:8px;overflow:hidden}
-  .bar i{display:block;height:100%;background:var(--accent);width:0}
-  .controls{display:flex;justify-content:center;gap:14px;align-items:center}
-  .ctl{width:52px;height:52px;border-radius:50%;border:none;background:var(--card2);color:var(--text);font-size:20px;cursor:pointer}
-  .ctl.big{width:64px;height:64px;background:var(--accent);color:#06210f;font-size:26px}
+  .room-title small{display:block;font-size:11px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:rgba(255,255,255,.75)}
+  .room-title b{font-size:22px;font-weight:800;letter-spacing:-.4px;display:block;line-height:1.15}
+  .acct{font-size:12px;color:rgba(255,255,255,.75);background:rgba(0,0,0,.3);padding:4px 10px;border-radius:999px;white-space:nowrap;max-width:45%;overflow:hidden;text-overflow:ellipsis}
+  .art{width:100%;max-width:300px;aspect-ratio:1;margin:4px auto 0;border-radius:6px;background:#282828 center/cover no-repeat;
+    box-shadow:0 8px 24px rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;color:var(--dim)}
+  .meta{display:flex;align-items:center;gap:10px}
+  .meta .t{flex:1;min-width:0}
+  .meta b{display:block;font-size:20px;font-weight:800;letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .meta span{display:block;font-size:14px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+  .prog{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .bar{flex:1;height:4px;background:rgba(255,255,255,.3);border-radius:4px;overflow:hidden}
+  .bar i{display:block;height:100%;background:#fff;width:0;border-radius:4px}
+  .room:hover .bar i{background:var(--accent)}
+  .controls{display:flex;justify-content:space-between;align-items:center;padding:0 6px}
+  .ctl{width:44px;height:44px;border-radius:50%;border:none;background:transparent;color:var(--text);cursor:pointer;
+    display:flex;align-items:center;justify-content:center;position:relative}
+  .ctl.sm{color:var(--muted)}
+  .ctl.on{color:var(--accent)}
+  .ctl.on::after{content:"";position:absolute;bottom:4px;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--accent)}
+  .ctl .one{position:absolute;font-size:9px;font-weight:800;top:9px;right:9px}
+  .ctl.big{width:62px;height:62px;background:#fff;color:#000}
+  .ctl.big:hover{transform:scale(1.05)}
   .ctl:active{transform:scale(.93)}
-  .ctl:disabled{opacity:.35}
-  .vol{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:14px}
-  .vol input{flex:1;accent-color:var(--accent);height:28px}
-  .vol output{width:36px;text-align:right}
+  .ctl:disabled{opacity:.3;cursor:default}
+  .vol{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:12px}
+  input[type=range]{-webkit-appearance:none;appearance:none;flex:1;height:4px;border-radius:4px;background:rgba(255,255,255,.3);outline:none;
+    background-image:linear-gradient(#fff,#fff);background-repeat:no-repeat;background-size:var(--p,50%) 100%}
+  .room:hover input[type=range]{background-image:linear-gradient(var(--accent),var(--accent))}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:#fff;border:none;box-shadow:0 2px 4px rgba(0,0,0,.5)}
+  input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#fff;border:none}
+  .vol output{width:30px;text-align:right;font-variant-numeric:tabular-nums}
+  .device{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--accent);padding:2px 2px 0}
+  .device.off{color:var(--err)} .device.idle{color:var(--muted)}
   .pl{display:flex;gap:8px}
-  select,input[type=text]{flex:1;min-width:0;background:var(--card2);color:var(--text);border:1px solid var(--line);
-    border-radius:12px;padding:11px 12px;font-size:15px}
-  .btn{border:none;border-radius:12px;padding:11px 14px;font-size:15px;font-weight:600;cursor:pointer;background:var(--accent);color:#06210f}
-  .btn.ghost{background:var(--card2);color:var(--text);border:1px solid var(--line)}
+  select,input[type=text]{flex:1;min-width:0;background:var(--card2);color:var(--text);border:1px solid transparent;
+    border-radius:6px;padding:11px 12px;font-size:14px;font-family:inherit}
+  select:focus,input[type=text]:focus{border-color:#fff;outline:none}
+  .btn{border:none;border-radius:999px;padding:11px 20px;font-size:14px;font-weight:700;cursor:pointer;background:var(--accent);color:#000;font-family:inherit}
+  .btn:hover{transform:scale(1.03);background:#3be477}
+  .btn.round{width:42px;height:42px;padding:0;display:flex;align-items:center;justify-content:center;flex:none}
+  .btn.ghost{background:transparent;color:var(--text);border:1px solid var(--dim)}
+  .btn.ghost:hover{border-color:#fff;background:transparent}
   .btn.danger{background:transparent;color:var(--err);border:1px solid var(--err)}
-  .btn:disabled{opacity:.5}
-  .msg{font-size:13px;border-radius:10px;padding:9px 11px;line-height:1.4}
-  .msg.warn{background:rgba(255,181,71,.12);color:var(--warn)}
-  .msg.err{background:rgba(255,107,107,.12);color:var(--err)}
-  .msg.info{background:var(--card2);color:var(--muted)}
+  .btn:disabled{opacity:.4;transform:none}
+  .msg{font-size:13px;border-radius:6px;padding:9px 11px;line-height:1.4}
+  .msg.warn{background:rgba(255,164,43,.12);color:var(--warn)}
+  .msg.err{background:rgba(241,94,108,.12);color:var(--err)}
+  .msg.info{background:rgba(0,0,0,.25);color:var(--muted)}
   .empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:40px 16px;line-height:1.6}
   .empty .btn{margin-top:12px}
-  /* Overlay */
-  .overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:20;display:none;align-items:flex-end;justify-content:center}
+  .stopall{grid-column:1/-1;display:flex;justify-content:center}
+
+  /* Suche */
+  .search{display:flex;flex-direction:column;gap:10px;padding-top:4px}
+  .sbox{display:flex;align-items:center;gap:8px;background:#fff;color:#121212;border-radius:999px;padding:0 6px 0 14px;height:46px}
+  .sbox input{flex:1;min-width:0;border:none;outline:none;background:transparent;font-size:15px;color:#121212;font-family:inherit;height:100%}
+  .sbox input::placeholder{color:#555}
+  .sbox input::-webkit-search-cancel-button{filter:grayscale(1)}
+  .chips{display:flex;gap:8px;flex-wrap:wrap}
+  .chip{border:none;background:rgba(255,255,255,.1);color:var(--text);border-radius:999px;padding:7px 13px;font-size:13px;cursor:pointer;font-family:inherit}
+  .chip:hover{background:rgba(255,255,255,.18)}
+  .chip.sel{background:#fff;color:#000;font-weight:600}
+  .results{display:flex;flex-direction:column;gap:2px;max-height:380px;overflow:auto;margin:0 -8px}
+  .results:empty{display:none}
+  .res{display:flex;align-items:center;gap:12px;background:transparent;border:none;border-radius:6px;padding:7px 8px;
+    color:var(--text);text-align:left;cursor:pointer;width:100%;font:inherit}
+  .res:hover,.res:active{background:var(--hover)}
+  .thumb{width:48px;height:48px;border-radius:4px;background:#333 center/cover no-repeat;flex:none;display:flex;align-items:center;justify-content:center;color:var(--dim)}
+  .thumb.round{border-radius:50%}
+  .res .grow{flex:1;min-width:0}
+  .res b{display:block;font-size:15px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .res small{display:block;font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+  .res .play{width:36px;height:36px;border-radius:50%;background:var(--accent);color:#000;display:flex;align-items:center;justify-content:center;
+    opacity:0;transform:translateY(4px);transition:.15s}
+  .res:hover .play{opacity:1;transform:none}
+  @media (hover:none){.res .play{opacity:1;transform:none;background:transparent;color:var(--accent)}}
+
+  /* Overlays */
+  .overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:20;display:none;align-items:flex-end;justify-content:center}
   .overlay.show{display:flex}
-  .sheet{background:var(--card);width:100%;max-width:560px;max-height:90vh;overflow:auto;border-radius:22px 22px 0 0;
-    padding:20px 18px calc(22px + env(safe-area-inset-bottom));border:1px solid var(--line)}
-  @media(min-width:700px){.overlay{align-items:center}.sheet{border-radius:22px}}
-  .sheet h2{margin:0 0 4px;font-size:19px}
+  .sheet{background:#282828;width:100%;max-width:560px;max-height:90vh;overflow:auto;border-radius:14px 14px 0 0;
+    padding:22px 18px calc(22px + env(safe-area-inset-bottom));box-shadow:0 -8px 32px rgba(0,0,0,.5)}
+  @media(min-width:700px){.overlay{align-items:center}.sheet{border-radius:14px}}
+  .sheet h2{margin:0 0 4px;font-size:22px;font-weight:800}
   .sheet p{color:var(--muted);font-size:14px;line-height:1.5;margin:6px 0 14px}
-  .sheet label{display:block;font-size:13px;color:var(--muted);margin:14px 0 6px}
+  .sheet label{display:block;font-size:12px;font-weight:700;color:var(--muted);margin:16px 0 6px;text-transform:uppercase;letter-spacing:1px}
+  .sheet select,.sheet input[type=text]{background:#3e3e3e}
   .row{display:flex;gap:8px;align-items:center}
-  .list{display:flex;flex-direction:column;gap:8px;margin:10px 0}
-  .item{display:flex;align-items:center;gap:10px;background:var(--card2);border-radius:12px;padding:10px 12px}
+  .list{display:flex;flex-direction:column;gap:6px;margin:10px 0}
+  .item{display:flex;align-items:center;gap:10px;background:#333;border-radius:8px;padding:10px 12px}
   .item .grow{flex:1;min-width:0}
   .item small{display:block;color:var(--muted);font-size:12px}
-  .devbtn{width:100%;text-align:left;background:var(--card2);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:13px;font-size:15px;cursor:pointer}
+  .item .btn{padding:8px 12px}
+  .devbtn{width:100%;text-align:left;background:#333;color:var(--text);border:none;border-radius:8px;padding:13px;font-size:15px;cursor:pointer;font-family:inherit}
+  .devbtn:hover{background:#3e3e3e}
   .devbtn small{color:var(--muted);display:block;font-size:12px;margin-top:2px}
-  code{background:var(--card2);padding:2px 6px;border-radius:6px;font-size:12.5px;word-break:break-all}
+  code{background:#3e3e3e;padding:2px 6px;border-radius:4px;font-size:12.5px;word-break:break-all}
   .sheet-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
   .emojis{display:flex;gap:6px;flex-wrap:wrap}
-  .emojis button{font-size:22px;width:44px;height:44px;border-radius:10px;background:var(--card2);border:2px solid transparent;cursor:pointer}
+  .emojis button{font-size:22px;width:44px;height:44px;border-radius:50%;background:#3e3e3e;border:2px solid transparent;cursor:pointer}
   .emojis button.sel{border-color:var(--accent)}
-  .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--card2);
-    border:1px solid var(--line);padding:10px 16px;border-radius:12px;font-size:14px;z-index:30;opacity:0;transition:opacity .25s;pointer-events:none}
+  .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#fff;color:#000;font-weight:600;
+    padding:11px 18px;border-radius:8px;font-size:14px;z-index:30;opacity:0;transition:opacity .25s;pointer-events:none;box-shadow:0 8px 24px rgba(0,0,0,.5);max-width:90vw;text-align:center}
   .toast.show{opacity:1}
-  /* Suche */
-  .room-main{display:flex;flex-direction:column;gap:14px}
-  .search{display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:14px}
-  .search form{display:flex;gap:8px}
-  .search input[type=search]{flex:1;min-width:0;background:var(--card2);color:var(--text);border:1px solid var(--line);
-    border-radius:12px;padding:11px 12px;font-size:15px}
-  .chips{display:flex;gap:6px;flex-wrap:wrap}
-  .chip{border:1px solid var(--line);background:var(--card2);color:var(--muted);border-radius:999px;padding:6px 11px;font-size:13px;cursor:pointer}
-  .chip.sel{background:var(--accent);color:#06210f;border-color:var(--accent);font-weight:600}
-  .results{display:flex;flex-direction:column;gap:6px;max-height:360px;overflow:auto}
-  .results:empty{display:none}
-  .res{display:flex;align-items:center;gap:10px;background:var(--card2);border:1px solid transparent;border-radius:12px;padding:8px;
-    color:var(--text);text-align:left;cursor:pointer;width:100%;font:inherit}
-  .res:active{border-color:var(--accent)}
-  .thumb{width:46px;height:46px;border-radius:8px;background:#333 center/cover no-repeat;flex:none;display:flex;align-items:center;justify-content:center;color:var(--muted)}
-  .res .grow{flex:1;min-width:0}
-  .res b{display:block;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .res small{display:block;font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .res .play{font-size:18px;color:var(--accent);padding:0 4px}
 </style>
 </head>
 <body>
 
 <header>
-  <h1>🎵 Musik-Zentrale<small id="subtitle">Eltern-Dashboard</small></h1>
+  <div class="brand">
+    <div class="logo"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M9 18V6l11-2v12"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></div>
+    <h1>Musik-Zentrale<small id="subtitle">Eltern-Dashboard</small></h1>
+  </div>
   <div class="row">
-    <button class="iconbtn" id="refreshBtn" title="Aktualisieren">↻</button>
-    <button class="iconbtn" id="settingsBtn" title="Einstellungen">⚙</button>
+    <button class="iconbtn" id="refreshBtn" title="Aktualisieren"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></svg></button>
+    <button class="iconbtn" id="settingsBtn" title="Einstellungen"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   </div>
 </header>
 
@@ -321,7 +362,7 @@
         api(room, "GET", "/me/player?additional_types=episode"),
         api(room, "GET", "/me/player/devices")
       ]);
-      L.player = player; L.devices = dev?.devices || []; L.error = "";
+      L.player = player; L.fetchedAt = Date.now(); L.devices = dev?.devices || []; L.error = "";
       if (!L.playlists) {
         api(room, "GET", "/me/playlists?limit=50")
           .then(p => { L.playlists = p?.items?.filter(Boolean) || []; renderRoom(room); })
@@ -351,6 +392,23 @@
     if (demo) renderRoom(room); else await refreshRoom(room);
   }
 
+
+  // Startet Wiedergabe auf der Box. Schläft die Box (Spotify meldet 404 "Not found"),
+  // wird sie zuerst per Übergabe aktiviert und dann nochmal gestartet.
+  async function playOnBox(room, body) {
+    const path = "/me/player/play?" + devQ(room);
+    try { return await api(room, "PUT", path, body); }
+    catch (e) {
+      if (e.status !== 404) throw e;
+      await api(room, "PUT", "/me/player", { device_ids: [room.deviceId], play: false });
+      await new Promise(r => setTimeout(r, 1500));
+      try { return await api(room, "PUT", path, body); }
+      catch (e2) {
+        if (e2.status === 404) throw new Error("Box antwortet nicht – im Zimmer „Alexa, Spotify Connect“ sagen und nochmal versuchen");
+        throw e2;
+      }
+    }
+  }
   function devQ(room) { return "device_id=" + encodeURIComponent(room.deviceId); }
 
   const actions = {
@@ -363,10 +421,22 @@
         // Läuft woanders (z. B. Tablet) → auf die Box holen
         return act(room, () => api(room, "PUT", "/me/player", { device_ids: [room.deviceId], play: true }), "Auf die Box geholt");
       }
-      return act(room, () => api(room, "PUT", "/me/player/play?" + devQ(room)));
+      return act(room, () => playOnBox(room));
     },
     next(room) { return demo ? act(room, demoNext.bind(null, room)) : act(room, () => api(room, "POST", "/me/player/next?" + devQ(room))); },
     prev(room) { return demo ? act(room, demoNext.bind(null, room)) : act(room, () => api(room, "POST", "/me/player/previous?" + devQ(room))); },
+    shuffle(room) {
+      const p = live[room.id]?.player; const st = !p?.shuffle_state;
+      if (demo) return act(room, () => { p.shuffle_state = st; });
+      return act(room, () => api(room, "PUT", `/me/player/shuffle?state=${st}&` + devQ(room)), st ? "Zufallswiedergabe an" : "Zufallswiedergabe aus");
+    },
+    repeat(room) {
+      const p = live[room.id]?.player;
+      const nextState = { off: "context", context: "track", track: "off" }[p?.repeat_state || "off"];
+      const label = { context: "Wiederholen: alles", track: "Wiederholen: dieser Titel", off: "Wiederholen aus" }[nextState];
+      if (demo) return act(room, () => { p.repeat_state = nextState; }, label);
+      return act(room, () => api(room, "PUT", `/me/player/repeat?state=${nextState}&` + devQ(room)), label);
+    },
     volume(room, v) {
       if (demo) { live[room.id].player.device.volume_percent = v; return; }
       return act(room, () => api(room, "PUT", `/me/player/volume?volume_percent=${v}&` + devQ(room)));
@@ -374,7 +444,7 @@
     playlist(room, uri) {
       if (!uri) { toast("Bitte eine Playlist wählen"); return; }
       if (demo) return act(room, () => { const p = live[room.id].player; p.is_playing = true; p.item.name = "Aus: " + uri; }, "Playlist gestartet");
-      return act(room, () => api(room, "PUT", "/me/player/play?" + devQ(room), { context_uri: uri }), "Playlist gestartet");
+      return act(room, () => playOnBox(room, { context_uri: uri }), "Playlist gestartet");
     },
     stopAll() {
       cfg.rooms.forEach(room => {
@@ -388,6 +458,41 @@
     }
   };
 
+
+  /* ---------- Icons ---------- */
+  const IC = {
+    play: '<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.1v13.8c0 .8.9 1.3 1.6.8l10.4-6.9a1 1 0 0 0 0-1.6L9.6 4.3C8.9 3.8 8 4.3 8 5.1z"/></svg>',
+    pause: '<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>',
+    prev: '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="4" width="2.5" height="16" rx="1"/><path d="M20 5.2v13.6c0 .8-.9 1.2-1.5.8L8.6 12.8a1 1 0 0 1 0-1.6l9.9-6.8c.6-.4 1.5 0 1.5.8z"/></svg>',
+    next: '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><rect x="17.5" y="4" width="2.5" height="16" rx="1"/><path d="M4 5.2v13.6c0 .8.9 1.2 1.5.8l9.9-6.8a1 1 0 0 0 0-1.6L5.5 4.4C4.9 4 4 4.4 4 5.2z"/></svg>',
+    shuffle: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="m15 15 6 6"/><path d="m4 4 5 5"/></svg>',
+    repeat: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2 4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="m7 22-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></svg>',
+    vol: '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+    speaker: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="3"/><circle cx="12" cy="14" r="3.5"/><circle cx="12" cy="6.5" r="1" fill="currentColor"/></svg>',
+    search: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>',
+    note: '<svg width="40%" height="40%" viewBox="0 0 24 24" fill="currentColor"><path d="M9 18V6l11-2v12" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>'
+  };
+  const ROOM_COLORS = ["#7d2c9c", "#1e5a8c", "#a0263f", "#1d7a4c", "#b0560e", "#4b3fa8"];
+  function roomColor(room) { const i = Math.max(0, cfg.rooms.indexOf(room)); return ROOM_COLORS[i % ROOM_COLORS.length]; }
+
+  function progressOf(L) {
+    const p = L?.player; if (!p?.item) return 0;
+    let ms = p.progress_ms || 0;
+    if (p.is_playing && L.fetchedAt) ms += Date.now() - L.fetchedAt;
+    return Math.min(ms, p.item.duration_ms || ms);
+  }
+  // Fortschrittsbalken jede Sekunde weiterlaufen lassen, ohne die Karte neu zu zeichnen
+  setInterval(() => {
+    cfg.rooms.forEach(room => {
+      const L = live[room.id]; const el = document.getElementById("room-" + room.id);
+      if (!L?.player?.item || !el || !L.onBox) return;
+      const ms = progressOf(L), dur = L.player.item.duration_ms || 1;
+      const bar = el.querySelector(".bar i"), cur = el.querySelector("[data-cur]");
+      if (bar) bar.style.width = (ms / dur * 100) + "%";
+      if (cur) cur.textContent = fmt(ms);
+    });
+  }, 1000);
+
   /* ---------- Darstellung ---------- */
   function render() {
     const main = $("#rooms");
@@ -397,8 +502,11 @@
         <button class="btn" data-open-settings>Einrichten</button></div>`;
       return;
     }
-    main.innerHTML = cfg.rooms.map(r => `<section class="room" id="room-${esc(r.id)}"><div class="room-main"></div>${searchHTML(r)}</section>`).join("") +
-      (cfg.rooms.length > 1 ? `<div style="grid-column:1/-1;text-align:center"><button class="btn ghost" data-stop-all>⏸ Alle Boxen pausieren</button></div>` : "");
+    const h = new Date().getHours();
+    const greet = h < 11 ? "Guten Morgen" : h < 18 ? "Guten Tag" : "Guten Abend";
+    main.innerHTML = `<div class="greet">${greet}</div>` +
+      cfg.rooms.map(r => `<section class="room" id="room-${esc(r.id)}" style="--rc:${roomColor(r)}"><div class="room-main"></div>${searchHTML(r)}</section>`).join("") +
+      (cfg.rooms.length > 1 ? `<div class="stopall"><button class="btn ghost" data-stop-all>Alle Boxen pausieren</button></div>` : "");
     cfg.rooms.forEach(r => { renderRoom(r); bindSearch(r); });
   }
 
@@ -414,9 +522,9 @@
   function searchHTML(room) {
     const f = (live[room.id] ||= {}).filter || "alles";
     return `<div class="search">
-      <form data-sform>
-        <input type="search" data-q placeholder="Hörspiel oder Lied suchen…" enterkeyhint="search" autocomplete="off">
-        <button class="btn" type="submit" aria-label="Suchen">🔍</button>
+      <form data-sform class="sbox">
+        ${IC.search}
+        <input type="search" data-q placeholder="Was möchtest du hören?" enterkeyhint="search" autocomplete="off">
       </form>
       <div class="chips">${FILTERS.map(([k, label]) => `<button type="button" class="chip ${k === f ? "sel" : ""}" data-filter="${k}">${label}</button>`).join("")}</div>
       <div class="results" data-res></div>
@@ -447,7 +555,7 @@
   function subline(x) {
     const by = x.artists?.map(a => a.name).join(", ");
     if (x.kind === "album") return (by ? by + " · " : "") + (x.total_tracks ? x.total_tracks + " Titel" : "Album");
-    if (x.kind === "playlist") return "Playlist" + (x.owner?.display_name ? " · " + x.owner.display_name : "");
+    if (x.kind === "playlist") return x.owner?.display_name ? "von " + x.owner.display_name : "";
     if (x.kind === "track") return (by || "") + (x.album?.name ? " · " + x.album.name : "");
     return KIND[x.kind] || "";
   }
@@ -466,15 +574,16 @@
       else {
         const type = FILTERS.find(f => f[0] === S.filter)[2];
         const base = `/search?q=${encodeURIComponent(q)}&type=${type}&limit=8`;
-        // Spotify antwortet manchmal mit 403 – dann andere Varianten probieren
-        const tries = [base + "&market=DE", base, base + "&market=DE"];
+        // Erst mit dem Konto des Kindes suchen. Lässt Spotify das nicht zu (z. B. bei
+        // verwalteten Konten unter 16), mit einem anderen verbundenen Konto suchen –
+        // abgespielt wird trotzdem immer über das Konto des Kindes.
+        const accounts = [room, ...cfg.rooms.filter(r => r !== room && r.token)];
         let j, lastErr;
-        for (const [i, path] of tries.entries()) {
-          try { j = await api(room, "GET", path); lastErr = null; break; }
-          catch (e) {
-            lastErr = e;
-            if (e.status !== 403) break;
-            if (i < tries.length - 1) await new Promise(r => setTimeout(r, 700));
+        outer:
+        for (const acc of accounts) {
+          for (const path of [base + "&market=DE", base]) {
+            try { j = await api(acc, "GET", path); lastErr = null; break outer; }
+            catch (e) { lastErr = e; if (e.status !== 403) break; }
           }
         }
         if (lastErr) {
@@ -507,9 +616,9 @@
     box.innerHTML = S.results.map((x, i) => {
       const img = pickImg(x);
       return `<button class="res" data-i="${i}">
-        <span class="thumb" style="${img ? `background-image:url('${esc(img)}')` : ""}">${img ? "" : "♪"}</span>
-        <span class="grow"><b>${esc(x.name)}</b><small>${esc(KIND[x.kind])} · ${esc(subline(x))}</small></span>
-        <span class="play">▶</span>
+        <span class="thumb ${x.kind === "artist" ? "round" : ""}" style="${img ? `background-image:url('${esc(img)}')` : ""}">${img ? "" : "♪"}</span>
+        <span class="grow"><b>${esc(x.name)}</b><small>${esc([KIND[x.kind], subline(x)].filter(Boolean).join(" · "))}</small></span>
+        <span class="play">${IC.play}</span>
       </button>`;
     }).join("");
     box.querySelectorAll(".res").forEach(b => b.onclick = () => playItem(room, S.results[+b.dataset.i]));
@@ -524,7 +633,7 @@
       }, "▶ " + x.name);
     }
     const body = x.kind === "track" ? { uris: [x.uri] } : { context_uri: x.uri };
-    return act(room, () => api(room, "PUT", "/me/player/play?" + devQ(room), body), "▶ " + x.name);
+    return act(room, () => playOnBox(room, body), "▶ " + x.name);
   }
 
   function demoSearch(q) {
@@ -545,51 +654,60 @@
     const devices = L.devices || [];
     const dev = demo ? { id: room.deviceId, name: room.deviceName, volume_percent: L.player?.device?.volume_percent ?? 40 } : resolveDevice(room, devices);
     const p = L.player;
-    const onBox = p && dev && p.device?.id === dev.id;
+    const onBox = !!(p && dev && p.device?.id === dev.id);
+    L.onBox = onBox;
     const elsewhere = p && dev && p.device && p.device.id !== dev.id;
     const playing = onBox && p.is_playing;
-    const item = p?.item;
-    const img = item?.album?.images?.[1]?.url || item?.album?.images?.[0]?.url || item?.images?.[0]?.url || "";
+    const item = onBox ? p?.item : null;
+    const imgs = item?.album?.images || item?.images || [];
+    const img = imgs[0]?.url || "";
     const artist = item?.artists?.map(a => a.name).join(", ") || item?.show?.name || "";
     const vol = onBox ? (p.device.volume_percent ?? dev?.volume_percent ?? 50) : (dev?.volume_percent ?? 50);
-    const pct = item?.duration_ms ? Math.min(100, (p.progress_ms / item.duration_ms) * 100) : 0;
-    const status = !room.deviceId ? "Keine Box gewählt" : (dev ? (playing ? "Spielt auf " : "Bereit · ") + dev.name : room.deviceName + " · nicht erreichbar");
-    const dot = !room.deviceId ? "" : (dev ? "on" : "off");
+    const dur = item?.duration_ms || 0, cur = onBox ? progressOf(L) : 0;
     const busy = !!L.busy;
     const canCtl = !!dev && !busy;
+    const shuffle = onBox && p.shuffle_state;
+    const rep = onBox ? p.repeat_state : "off";
+
+    let devLine, devCls = "";
+    if (!room.deviceId) { devLine = "Keine Box gewählt"; devCls = "idle"; }
+    else if (!dev) { devLine = room.deviceName + " · nicht erreichbar"; devCls = "off"; }
+    else if (playing) devLine = "Wiedergabe auf " + dev.name;
+    else { devLine = dev.name + " · bereit"; devCls = "idle"; }
 
     let msg = "";
     if (L.error) msg = `<div class="msg err">${esc(L.error)}</div>`;
     else if (!room.deviceId) msg = `<div class="msg warn">Noch keine Box zugeordnet. <a href="#" data-pick="${esc(room.id)}" style="color:inherit">Jetzt auswählen</a></div>`;
-    else if (!dev && L.devices) msg = `<div class="msg warn">Die Box ist für dieses Konto gerade nicht sichtbar. Im Zimmer „Alexa, Spotify Connect" sagen und dann ↻ tippen.</div>`;
-    else if (elsewhere) msg = `<div class="msg info">Läuft gerade auf „${esc(p.device.name)}". ▶ holt die Musik auf die Box.</div>`;
+    else if (!dev && L.devices) msg = `<div class="msg warn">Die Box ist für dieses Konto gerade nicht sichtbar. Im Zimmer „Alexa, Spotify Connect" sagen und dann neu laden.</div>`;
+    else if (elsewhere) msg = `<div class="msg info">Läuft gerade auf „${esc(p.device.name)}". Play holt die Musik auf die Box.</div>`;
 
     const lists = (L.playlists || []).map(pl => `<option value="${esc(pl.uri)}">${esc(pl.name)}</option>`).join("");
 
     el.innerHTML = `
       <div class="room-head">
-        <div class="emoji">${esc(room.emoji || "🎵")}</div>
-        <div class="room-title"><b>${esc(room.name)}</b><span>${esc(status)} · ${esc(room.account || "")}</span></div>
-        <div class="dot ${dot}"></div>
+        <div class="avatar">${esc(room.emoji || "🎵")}</div>
+        <div class="room-title"><small>Kinderzimmer</small><b>${esc(room.name)}</b></div>
+        <div class="acct" title="Spotify-Konto">${esc(room.account || "")}</div>
       </div>
-      <div class="now">
-        <div class="cover" style="${img ? `background-image:url('${esc(img)}')` : ""}">${img ? "" : "♪"}</div>
-        <div class="track">
-          <b>${esc(item?.name || (onBox ? "–" : "Gerade nichts auf der Box"))}</b>
-          <span>${esc(artist || (dev ? "Playlist unten auswählen" : ""))}</span>
-          <div class="bar"><i style="width:${onBox ? pct : 0}%"></i></div>
-        </div>
-      </div>
-      ${msg}
+      <div class="art" style="${img ? `background-image:url('${esc(img)}')` : ""}">${img ? "" : IC.note}</div>
+      <div class="meta"><div class="t">
+        <b>${esc(item?.name || "Gerade nichts auf der Box")}</b>
+        <span>${esc(artist || (dev ? "Unten suchen oder Playlist wählen" : ""))}</span>
+      </div></div>
+      <div class="prog"><span data-cur>${fmt(cur)}</span><div class="bar"><i style="width:${dur ? cur / dur * 100 : 0}%"></i></div><span>${fmt(dur)}</span></div>
       <div class="controls">
-        <button class="ctl" data-act="prev" ${canCtl && onBox ? "" : "disabled"} aria-label="Zurück">⏮</button>
-        <button class="ctl big" data-act="toggle" ${canCtl ? "" : "disabled"} aria-label="Play/Pause">${playing ? "⏸" : "▶"}</button>
-        <button class="ctl" data-act="next" ${canCtl && onBox ? "" : "disabled"} aria-label="Weiter">⏭</button>
+        <button class="ctl sm ${shuffle ? "on" : ""}" data-act="shuffle" ${canCtl && onBox ? "" : "disabled"} aria-label="Zufallswiedergabe">${IC.shuffle}</button>
+        <button class="ctl" data-act="prev" ${canCtl && onBox ? "" : "disabled"} aria-label="Zurück">${IC.prev}</button>
+        <button class="ctl big" data-act="toggle" ${canCtl ? "" : "disabled"} aria-label="Play/Pause">${playing ? IC.pause : IC.play}</button>
+        <button class="ctl" data-act="next" ${canCtl && onBox ? "" : "disabled"} aria-label="Weiter">${IC.next}</button>
+        <button class="ctl sm ${rep !== "off" ? "on" : ""}" data-act="repeat" ${canCtl && onBox ? "" : "disabled"} aria-label="Wiederholen">${IC.repeat}${rep === "track" ? '<span class="one">1</span>' : ""}</button>
       </div>
-      <div class="vol">🔈<input type="range" min="0" max="100" step="5" value="${vol}" data-vol ${canCtl ? "" : "disabled"}><output>${vol}</output></div>
+      <div class="vol">${IC.vol}<input type="range" min="0" max="100" step="5" value="${vol}" style="--p:${vol}%" data-vol ${canCtl ? "" : "disabled"}><output>${vol}</output></div>
+      <div class="device ${devCls}">${IC.speaker}<span>${esc(devLine)}</span></div>
+      ${msg}
       <div class="pl">
-        <select data-pl ${canCtl ? "" : "disabled"}><option value="">${L.playlists ? (lists ? "Playlist wählen…" : "Keine Playlists gefunden") : "Playlists laden…"}</option>${lists}</select>
-        <button class="btn" data-act="playlist" ${canCtl ? "" : "disabled"}>▶</button>
+        <select data-pl ${canCtl ? "" : "disabled"}><option value="">${L.playlists ? (lists ? "Eigene Playlist wählen…" : "Keine eigenen Playlists") : "Playlists laden…"}</option>${lists}</select>
+        <button class="btn round" data-act="playlist" ${canCtl ? "" : "disabled"} aria-label="Playlist abspielen">${IC.play}</button>
       </div>`;
 
     el.querySelectorAll("[data-act]").forEach(b => b.onclick = () => {
@@ -598,7 +716,7 @@
       else actions[a](room);
     });
     const range = el.querySelector("[data-vol]"), out = el.querySelector("output");
-    range.oninput = () => { out.textContent = range.value; };
+    range.oninput = () => { out.textContent = range.value; range.style.setProperty("--p", range.value + "%"); };
     range.onchange = () => actions.volume(room, +range.value);
     const pick = el.querySelector("[data-pick]");
     if (pick) pick.onclick = e => { e.preventDefault(); openDevices(room); };
@@ -708,7 +826,7 @@
       live[r.id] = {
         devices: [{ id: r.deviceId, name: r.deviceName }],
         playlists: [{ name: "Lieblingslieder", uri: "Lieblingslieder" }, { name: "Einschlafmusik", uri: "Einschlafmusik" }, { name: "Hörspiele", uri: "Hörspiele" }],
-        player: { _i: i, is_playing: i === 0, progress_ms: 64000, device: { id: r.deviceId, volume_percent: 35 + i * 20 },
+        player: { _i: i, is_playing: i === 0, progress_ms: 64000, shuffle_state: false, repeat_state: "off", device: { id: r.deviceId, volume_percent: 35 + i * 20 },
           item: { name: demoSongs[i][0], artists: [{ name: demoSongs[i][1] }], duration_ms: 180000, album: { images: [] } } }
       };
     });
