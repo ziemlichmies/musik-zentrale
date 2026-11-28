@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#12141c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Musik-Zentrale · Eltern-Dashboard</title>
+<style>
+  :root{
+    --bg:#12141c; --card:#1c1f2b; --card2:#252938; --line:#2f3446;
+    --text:#eef0f6; --muted:#9aa1b5; --accent:#1ed760; --warn:#ffb547; --err:#ff6b6b;
+    --radius:18px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--text);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+  header{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;
+    padding:calc(14px + env(safe-area-inset-top)) 18px 14px;background:rgba(18,20,28,.92);backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line)}
+  h1{font-size:20px;margin:0;font-weight:700;letter-spacing:.2px}
+  h1 small{display:block;font-size:12px;color:var(--muted);font-weight:500}
+  .iconbtn{width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:var(--card);
+    color:var(--text);font-size:19px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+  .iconbtn:active{transform:scale(.95)}
+  main{padding:16px;display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));max-width:1100px;margin:0 auto}
+  .room{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;display:flex;flex-direction:column;gap:14px}
+  .room-head{display:flex;align-items:center;gap:12px}
+  .emoji{font-size:30px;width:50px;height:50px;border-radius:14px;background:var(--card2);display:flex;align-items:center;justify-content:center}
+  .room-title{flex:1;min-width:0}
+  .room-title b{font-size:17px;display:block}
+  .room-title span{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+  .dot{width:10px;height:10px;border-radius:50%;background:var(--muted);flex:none}
+  .dot.on{background:var(--accent);box-shadow:0 0 8px var(--accent)}
+  .dot.off{background:var(--err)}
+  .now{display:flex;gap:12px;align-items:center;background:var(--card2);border-radius:14px;padding:10px;min-height:76px}
+  .cover{width:56px;height:56px;border-radius:10px;background:#333 center/cover no-repeat;flex:none;display:flex;align-items:center;justify-content:center;font-size:22px;color:var(--muted)}
+  .track{min-width:0;flex:1}
+  .track b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .track span{display:block;font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .bar{height:4px;background:var(--line);border-radius:4px;margin-top:8px;overflow:hidden}
+  .bar i{display:block;height:100%;background:var(--accent);width:0}
+  .controls{display:flex;justify-content:center;gap:14px;align-items:center}
+  .ctl{width:52px;height:52px;border-radius:50%;border:none;background:var(--card2);color:var(--text);font-size:20px;cursor:pointer}
+  .ctl.big{width:64px;height:64px;background:var(--accent);color:#06210f;font-size:26px}
+  .ctl:active{transform:scale(.93)}
+  .ctl:disabled{opacity:.35}
+  .vol{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:14px}
+  .vol input{flex:1;accent-color:var(--accent);height:28px}
+  .vol output{width:36px;text-align:right}
+  .pl{display:flex;gap:8px}
+  select,input[type=text]{flex:1;min-width:0;background:var(--card2);color:var(--text);border:1px solid var(--line);
+    border-radius:12px;padding:11px 12px;font-size:15px}
+  .btn{border:none;border-radius:12px;padding:11px 14px;font-size:15px;font-weight:600;cursor:pointer;background:var(--accent);color:#06210f}
+  .btn.ghost{background:var(--card2);color:var(--text);border:1px solid var(--line)}
+  .btn.danger{background:transparent;color:var(--err);border:1px solid var(--err)}
+  .btn:disabled{opacity:.5}
+  .msg{font-size:13px;border-radius:10px;padding:9px 11px;line-height:1.4}
+  .msg.warn{background:rgba(255,181,71,.12);color:var(--warn)}
+  .msg.err{background:rgba(255,107,107,.12);color:var(--err)}
+  .msg.info{background:var(--card2);color:var(--muted)}
+  .empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:40px 16px;line-height:1.6}
+  .empty .btn{margin-top:12px}
+  /* Overlay */
+  .overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:20;display:none;align-items:flex-end;justify-content:center}
+  .overlay.show{display:flex}
+  .sheet{background:var(--card);width:100%;max-width:560px;max-height:90vh;overflow:auto;border-radius:22px 22px 0 0;
+    padding:20px 18px calc(22px + env(safe-area-inset-bottom));border:1px solid var(--line)}
+  @media(min-width:700px){.overlay{align-items:center}.sheet{border-radius:22px}}
+  .sheet h2{margin:0 0 4px;font-size:19px}
+  .sheet p{color:var(--muted);font-size:14px;line-height:1.5;margin:6px 0 14px}
+  .sheet label{display:block;font-size:13px;color:var(--muted);margin:14px 0 6px}
+  .row{display:flex;gap:8px;align-items:center}
+  .list{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+  .item{display:flex;align-items:center;gap:10px;background:var(--card2);border-radius:12px;padding:10px 12px}
+  .item .grow{flex:1;min-width:0}
+  .item small{display:block;color:var(--muted);font-size:12px}
+  .devbtn{width:100%;text-align:left;background:var(--card2);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:13px;font-size:15px;cursor:pointer}
+  .devbtn small{color:var(--muted);display:block;font-size:12px;margin-top:2px}
+  code{background:var(--card2);padding:2px 6px;border-radius:6px;font-size:12.5px;word-break:break-all}
+  .sheet-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+  .emojis{display:flex;gap:6px;flex-wrap:wrap}
+  .emojis button{font-size:22px;width:44px;height:44px;border-radius:10px;background:var(--card2);border:2px solid transparent;cursor:pointer}
+  .emojis button.sel{border-color:var(--accent)}
+  .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--card2);
+    border:1px solid var(--line);padding:10px 16px;border-radius:12px;font-size:14px;z-index:30;opacity:0;transition:opacity .25s;pointer-events:none}
+  .toast.show{opacity:1}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🎵 Musik-Zentrale<small id="subtitle">Eltern-Dashboard</small></h1>
+  <div class="row">
+    <button class="iconbtn" id="refreshBtn" title="Aktualisieren">↻</button>
+    <button class="iconbtn" id="settingsBtn" title="Einstellungen">⚙</button>
+  </div>
+</header>
+
+<main id="rooms"></main>
+
+<!-- Einstellungen -->
+<div class="overlay" id="settings">
+  <div class="sheet">
+    <h2>Einstellungen</h2>
+    <p>Die Spotify Client-ID bekommst du im Spotify Developer Dashboard. Als Redirect-URI trägst du dort genau diese Adresse ein:<br><code id="redirectShow"></code></p>
+    <label for="clientId">Spotify Client-ID</label>
+    <div class="row">
+      <input type="text" id="clientId" placeholder="z. B. 3f9a…" autocomplete="off" spellcheck="false">
+      <button class="btn" id="saveClient">Speichern</button>
+    </div>
+
+    <label>Zimmer</label>
+    <div class="list" id="roomList"></div>
+
+    <label for="newName">Neues Zimmer</label>
+    <input type="text" id="newName" placeholder="z. B. Zimmer Mia" maxlength="30">
+    <div class="emojis" id="emojiPick" style="margin-top:8px"></div>
+    <div class="sheet-actions">
+      <button class="btn ghost" id="demoBtn">Demo ansehen</button>
+      <button class="btn" id="addRoom">Mit Spotify verbinden →</button>
+    </div>
+    <p style="margin-top:14px">Beim Spotify-Login meldest du dich mit dem <b>Konto des Kindes</b> an. Falls dein eigenes Konto angezeigt wird: auf „Nicht du?" tippen und wechseln.</p>
+    <div class="sheet-actions">
+      <button class="btn ghost" id="closeSettings">Fertig</button>
+    </div>
+  </div>
+</div>
+
+<!-- Box-Auswahl -->
+<div class="overlay" id="devices">
+  <div class="sheet">
+    <h2 id="devTitle">Box auswählen</h2>
+    <p>Welche Box steht in diesem Zimmer?</p>
+    <div class="list" id="devList"></div>
+    <div class="msg info">Box nicht in der Liste? Im Kinderzimmer <b>„Alexa, Spotify Connect"</b> sagen, kurz warten und dann neu laden.</div>
+    <div class="sheet-actions">
+      <button class="btn ghost" id="devReload">Neu laden</button>
+      <button class="btn ghost" id="devClose">Abbrechen</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  "use strict";
+
+  /* ---------- Grundeinstellungen ---------- */
+  const STORE = "musikzentrale.v1";
+  const PENDING = "musikzentrale.pending";
+  const API = "https://api.spotify.com/v1";
+  const SCOPES = [
+    "user-read-playback-state",
+    "user-modify-playback-state",
+    "user-read-currently-playing",
+    "playlist-read-private",
+    "playlist-read-collaborative"
+  ].join(" ");
+  const REDIRECT = location.origin + location.pathname;
+  const POLL_MS = 12000;
+  const EMOJIS = ["🦄","🦖","🚀","🐱","🐶","🦊","⚽","🎸","🌈","🐻","🧸","🏰"];
+
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+  /* ---------- Speicher ---------- */
+  function load() {
+    try { return JSON.parse(localStorage.getItem(STORE)) || { clientId: "", rooms: [] }; }
+    catch { return { clientId: "", rooms: [] }; }
+  }
+  function save() {
+    try { localStorage.setItem(STORE, JSON.stringify(cfg)); } catch {}
+  }
+  let cfg = load();
+  const live = {};          // roomId -> { player, devices, playlists, error, busy }
+  let demo = false;
+  let pickEmoji = EMOJIS[0];
+
+  function toast(text) {
+    const t = $("#toast"); t.textContent = text; t.classList.add("show");
+    clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("show"), 2600);
+  }
+
+  /* ---------- PKCE ---------- */
+  function rand(len = 64) {
+    const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+    const a = crypto.getRandomValues(new Uint8Array(len));
+    return Array.from(a, x => chars[x % chars.length]).join("");
+  }
+  async function challenge(verifier) {
+    const hash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier));
+    return btoa(String.fromCharCode(...new Uint8Array(hash))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+
+  async function startLogin(room) {
+    if (!cfg.clientId) { toast("Bitte zuerst die Client-ID eintragen"); return; }
+    const verifier = rand(64), state = rand(16);
+    localStorage.setItem(PENDING, JSON.stringify({ state, verifier, room }));
+    const p = new URLSearchParams({
+      response_type: "code", client_id: cfg.clientId, scope: SCOPES,
+      redirect_uri: REDIRECT, state, code_challenge_method: "S256",
+      code_challenge: await challenge(verifier), show_dialog: "true"
+    });
+    location.href = "https://accounts.spotify.com/authorize?" + p;
+  }
+
+  async function tokenRequest(params) {
+    const r = await fetch("https://accounts.spotify.com/api/token", {
+      method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({ client_id: cfg.clientId, ...params })
+    });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error_description || j.error || ("Token-Fehler " + r.status));
+    return j;
+  }
+  function storeToken(room, j) {
+    room.token = {
+      access: j.access_token,
+      refresh: j.refresh_token || room.token?.refresh,
+      expires: Date.now() + (j.expires_in - 60) * 1000
+    };
+    save();
+  }
+
+  async function handleRedirect() {
+    const q = new URLSearchParams(location.search);
+    if (!q.has("code") && !q.has("error")) return null;
+    history.replaceState(null, "", REDIRECT);
+    let pend; try { pend = JSON.parse(localStorage.getItem(PENDING)); } catch {}
+    localStorage.removeItem(PENDING);
+    if (q.get("error")) { toast("Anmeldung abgebrochen"); return null; }
+    if (!pend || pend.state !== q.get("state")) { toast("Anmeldung ungültig – bitte nochmal"); return null; }
+
+    const room = { id: pend.room.id, name: pend.room.name, emoji: pend.room.emoji, deviceId: "", deviceName: "" };
+    try {
+      const j = await tokenRequest({ grant_type: "authorization_code", code: q.get("code"), redirect_uri: REDIRECT, code_verifier: pend.verifier });
+      storeToken(room, j);
+      const me = await api(room, "GET", "/me");
+      room.account = me?.display_name || me?.id || "Spotify-Konto";
+      const existing = cfg.rooms.findIndex(r => r.id === room.id);
+      if (existing >= 0) { room.deviceId = cfg.rooms[existing].deviceId; room.deviceName = cfg.rooms[existing].deviceName; cfg.rooms[existing] = room; }
+      else cfg.rooms.push(room);
+      save();
+      toast("Verbunden mit " + room.account);
+      return room;
+    } catch (e) {
+      toast("Fehler: " + e.message);
+      return null;
+    }
+  }
+
+  /* ---------- Spotify Web API ---------- */
+  async function ensureToken(room) {
+    if (!room.token) throw new Error("Nicht angemeldet");
+    if (Date.now() < room.token.expires) return;
+    const j = await tokenRequest({ grant_type: "refresh_token", refresh_token: room.token.refresh });
+    storeToken(room, j);
+  }
+
+  async function api(room, method, path, body, retry = true) {
+    await ensureToken(room);
+    const r = await fetch(API + path, {
+      method,
+      headers: { Authorization: "Bearer " + room.token.access, ...(body ? { "Content-Type": "application/json" } : {}) },
+      body: body ? JSON.stringify(body) : undefined
+    });
+    if (r.status === 401 && retry) { room.token.expires = 0; return api(room, method, path, body, false); }
+    if (r.status === 204 || r.status === 202) return null;
+    const txt = await r.text();
+    let j = null; try { j = txt ? JSON.parse(txt) : null; } catch {}
+    if (!r.ok) {
+      const reason = j?.error?.reason;
+      const m = {
+        NO_ACTIVE_DEVICE: "Box ist gerade nicht erreichbar",
+        PREMIUM_REQUIRED: "Dieses Konto braucht Premium",
+        UNKNOWN: "Spotify hat abgelehnt"
+      }[reason] || j?.error?.message || ("Fehler " + r.status);
+      const err = new Error(m); err.status = r.status; throw err;
+    }
+    return j;
+  }
+
+  function resolveDevice(room, devices) {
+    let d = devices.find(x => x.id === room.deviceId);
+    if (!d && room.deviceName) {
+      d = devices.find(x => x.name === room.deviceName);
+      if (d) { room.deviceId = d.id; save(); }   // Geräte-ID hat sich geändert
+    }
+    return d || null;
+  }
+
+  async function refreshRoom(room) {
+    if (demo) return;
+    const L = live[room.id] ||= {};
+    try {
+      const [player, dev] = await Promise.all([
+        api(room, "GET", "/me/player?additional_types=episode"),
+        api(room, "GET", "/me/player/devices")
+      ]);
+      L.player = player; L.devices = dev?.devices || []; L.error = "";
+      if (!L.playlists) {
+        api(room, "GET", "/me/playlists?limit=50")
+          .then(p => { L.playlists = p?.items?.filter(Boolean) || []; renderRoom(room); })
+          .catch(() => { L.playlists = []; });
+      }
+    } catch (e) {
+      L.error = e.message;
+    }
+    renderRoom(room);
+  }
+
+  function refreshAll() { cfg.rooms.forEach(refreshRoom); }
+
+  /* ---------- Aktionen ---------- */
+  async function act(room, fn, okText) {
+    const L = live[room.id] ||= {};
+    if (L.busy) return;
+    L.busy = true; renderRoom(room);
+    try {
+      if (demo) { await fn(); }
+      else { await fn(); await new Promise(r => setTimeout(r, 700)); }
+      if (okText) toast(okText);
+    } catch (e) {
+      toast(room.name + ": " + e.message);
+    }
+    L.busy = false;
+    if (demo) renderRoom(room); else await refreshRoom(room);
+  }
+
+  function devQ(room) { return "device_id=" + encodeURIComponent(room.deviceId); }
+
+  const actions = {
+    toggle(room) {
+      const L = live[room.id] || {};
+      const here = L.player && L.player.device?.id === room.deviceId;
+      if (demo) return act(room, () => { L.player.is_playing = !L.player.is_playing; });
+      if (here && L.player.is_playing) return act(room, () => api(room, "PUT", "/me/player/pause?" + devQ(room)));
+      if (L.player && !here) {
+        // Läuft woanders (z. B. Tablet) → auf die Box holen
+        return act(room, () => api(room, "PUT", "/me/player", { device_ids: [room.deviceId], play: true }), "Auf die Box geholt");
+      }
+      return act(room, () => api(room, "PUT", "/me/player/play?" + devQ(room)));
+    },
+    next(room) { return demo ? act(room, demoNext.bind(null, room)) : act(room, () => api(room, "POST", "/me/player/next?" + devQ(room))); },
+    prev(room) { return demo ? act(room, demoNext.bind(null, room)) : act(room, () => api(room, "POST", "/me/player/previous?" + devQ(room))); },
+    volume(room, v) {
+      if (demo) { live[room.id].player.device.volume_percent = v; return; }
+      return act(room, () => api(room, "PUT", `/me/player/volume?volume_percent=${v}&` + devQ(room)));
+    },
+    playlist(room, uri) {
+      if (!uri) { toast("Bitte eine Playlist wählen"); return; }
+      if (demo) return act(room, () => { const p = live[room.id].player; p.is_playing = true; p.item.name = "Aus: " + uri; }, "Playlist gestartet");
+      return act(room, () => api(room, "PUT", "/me/player/play?" + devQ(room), { context_uri: uri }), "Playlist gestartet");
+    },
+    stopAll() {
+      cfg.rooms.forEach(room => {
+        const L = live[room.id];
+        if (L?.player?.is_playing && L.player.device?.id === room.deviceId) {
+          if (demo) { L.player.is_playing = false; renderRoom(room); }
+          else act(room, () => api(room, "PUT", "/me/player/pause?" + devQ(room)));
+        }
+      });
+      toast("Alle Boxen pausiert");
+    }
+  };
+
+  /* ---------- Darstellung ---------- */
+  function render() {
+    const main = $("#rooms");
+    $("#subtitle").textContent = demo ? "Demo-Modus" : "Eltern-Dashboard";
+    if (!cfg.rooms.length) {
+      main.innerHTML = `<div class="empty">Noch keine Zimmer eingerichtet.<br>Trag in den Einstellungen deine Client-ID ein und verbinde das erste Kinderkonto.<br>
+        <button class="btn" data-open-settings>Einrichten</button></div>`;
+      return;
+    }
+    main.innerHTML = cfg.rooms.map(r => `<section class="room" id="room-${esc(r.id)}"></section>`).join("") +
+      (cfg.rooms.length > 1 ? `<div style="grid-column:1/-1;text-align:center"><button class="btn ghost" data-stop-all>⏸ Alle Boxen pausieren</button></div>` : "");
+    cfg.rooms.forEach(renderRoom);
+  }
+
+  function fmt(ms) { const s = Math.floor((ms || 0) / 1000); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
+
+  function renderRoom(room) {
+    const el = document.getElementById("room-" + room.id);
+    if (!el) return;
+    const L = live[room.id] || {};
+    const devices = L.devices || [];
+    const dev = demo ? { id: room.deviceId, name: room.deviceName, volume_percent: L.player?.device?.volume_percent ?? 40 } : resolveDevice(room, devices);
+    const p = L.player;
+    const onBox = p && dev && p.device?.id === dev.id;
+    const elsewhere = p && dev && p.device && p.device.id !== dev.id;
+    const playing = onBox && p.is_playing;
+    const item = p?.item;
+    const img = item?.album?.images?.[1]?.url || item?.album?.images?.[0]?.url || item?.images?.[0]?.url || "";
+    const artist = item?.artists?.map(a => a.name).join(", ") || item?.show?.name || "";
+    const vol = onBox ? (p.device.volume_percent ?? dev?.volume_percent ?? 50) : (dev?.volume_percent ?? 50);
+    const pct = item?.duration_ms ? Math.min(100, (p.progress_ms / item.duration_ms) * 100) : 0;
+    const status = !room.deviceId ? "Keine Box gewählt" : (dev ? (playing ? "Spielt auf " : "Bereit · ") + dev.name : room.deviceName + " · nicht erreichbar");
+    const dot = !room.deviceId ? "" : (dev ? "on" : "off");
+    const busy = !!L.busy;
+    const canCtl = !!dev && !busy;
+
+    let msg = "";
+    if (L.error) msg = `<div class="msg err">${esc(L.error)}</div>`;
+    else if (!room.deviceId) msg = `<div class="msg warn">Noch keine Box zugeordnet. <a href="#" data-pick="${esc(room.id)}" style="color:inherit">Jetzt auswählen</a></div>`;
+    else if (!dev && L.devices) msg = `<div class="msg warn">Die Box ist für dieses Konto gerade nicht sichtbar. Im Zimmer „Alexa, Spotify Connect" sagen und dann ↻ tippen.</div>`;
+    else if (elsewhere) msg = `<div class="msg info">Läuft gerade auf „${esc(p.device.name)}". ▶ holt die Musik auf die Box.</div>`;
+
+    const lists = (L.playlists || []).map(pl => `<option value="${esc(pl.uri)}">${esc(pl.name)}</option>`).join("");
+
+    el.innerHTML = `
+      <div class="room-head">
+        <div class="emoji">${esc(room.emoji || "🎵")}</div>
+        <div class="room-title"><b>${esc(room.name)}</b><span>${esc(status)} · ${esc(room.account || "")}</span></div>
+        <div class="dot ${dot}"></div>
+      </div>
+      <div class="now">
+        <div class="cover" style="${img ? `background-image:url('${esc(img)}')` : ""}">${img ? "" : "♪"}</div>
+        <div class="track">
+          <b>${esc(item?.name || (onBox ? "–" : "Gerade nichts auf der Box"))}</b>
+          <span>${esc(artist || (dev ? "Playlist unten auswählen" : ""))}</span>
+          <div class="bar"><i style="width:${onBox ? pct : 0}%"></i></div>
+        </div>
+      </div>
+      ${msg}
+      <div class="controls">
+        <button class="ctl" data-act="prev" ${canCtl && onBox ? "" : "disabled"} aria-label="Zurück">⏮</button>
+        <button class="ctl big" data-act="toggle" ${canCtl ? "" : "disabled"} aria-label="Play/Pause">${playing ? "⏸" : "▶"}</button>
+        <button class="ctl" data-act="next" ${canCtl && onBox ? "" : "disabled"} aria-label="Weiter">⏭</button>
+      </div>
+      <div class="vol">🔈<input type="range" min="0" max="100" step="5" value="${vol}" data-vol ${canCtl ? "" : "disabled"}><output>${vol}</output></div>
+      <div class="pl">
+        <select data-pl ${canCtl ? "" : "disabled"}><option value="">${L.playlists ? (lists ? "Playlist wählen…" : "Keine Playlists gefunden") : "Playlists laden…"}</option>${lists}</select>
+        <button class="btn" data-act="playlist" ${canCtl ? "" : "disabled"}>▶</button>
+      </div>`;
+
+    el.querySelectorAll("[data-act]").forEach(b => b.onclick = () => {
+      const a = b.dataset.act;
+      if (a === "playlist") actions.playlist(room, el.querySelector("[data-pl]").value);
+      else actions[a](room);
+    });
+    const range = el.querySelector("[data-vol]"), out = el.querySelector("output");
+    range.oninput = () => { out.textContent = range.value; };
+    range.onchange = () => actions.volume(room, +range.value);
+    const pick = el.querySelector("[data-pick]");
+    if (pick) pick.onclick = e => { e.preventDefault(); openDevices(room); };
+  }
+
+  /* ---------- Einstellungen ---------- */
+  function renderSettings() {
+    $("#redirectShow").textContent = REDIRECT;
+    $("#clientId").value = cfg.clientId || "";
+    $("#roomList").innerHTML = cfg.rooms.length ? cfg.rooms.map(r => `
+      <div class="item">
+        <span style="font-size:22px">${esc(r.emoji)}</span>
+        <div class="grow"><b>${esc(r.name)}</b><small>${esc(r.account || "")} · ${esc(r.deviceName || "keine Box")}</small></div>
+        <button class="btn ghost" data-box="${esc(r.id)}">Box</button>
+        <button class="btn ghost" data-relogin="${esc(r.id)}" title="Neu anmelden">↺</button>
+        <button class="btn danger" data-del="${esc(r.id)}">✕</button>
+      </div>`).join("") : `<div class="msg info">Noch keine Zimmer.</div>`;
+    $("#emojiPick").innerHTML = EMOJIS.map(e => `<button class="${e === pickEmoji ? "sel" : ""}" data-emoji="${e}">${e}</button>`).join("");
+    $("#demoBtn").textContent = demo ? "Demo beenden" : "Demo ansehen";
+  }
+
+  function openSettings() { renderSettings(); $("#settings").classList.add("show"); }
+  function closeSettings() { $("#settings").classList.remove("show"); }
+
+  $("#settings").addEventListener("click", e => {
+    const t = e.target;
+    if (t === $("#settings")) closeSettings();
+    if (t.dataset.emoji) { pickEmoji = t.dataset.emoji; renderSettings(); }
+    if (t.dataset.del) {
+      const r = cfg.rooms.find(x => x.id === t.dataset.del);
+      if (r && confirmInline(t)) { cfg.rooms = cfg.rooms.filter(x => x !== r); delete live[r.id]; save(); renderSettings(); render(); }
+    }
+    if (t.dataset.box) { const r = cfg.rooms.find(x => x.id === t.dataset.box); closeSettings(); openDevices(r); }
+    if (t.dataset.relogin) { const r = cfg.rooms.find(x => x.id === t.dataset.relogin); startLogin({ id: r.id, name: r.name, emoji: r.emoji }); }
+  });
+
+  // Löschen erst beim zweiten Tippen (ohne Browser-Dialog)
+  function confirmInline(btn) {
+    if (btn.dataset.armed) return true;
+    btn.dataset.armed = "1"; btn.textContent = "Löschen?";
+    setTimeout(() => { if (btn.isConnected) { delete btn.dataset.armed; btn.textContent = "✕"; } }, 3000);
+    return false;
+  }
+
+  $("#saveClient").onclick = () => {
+    if (demo) exitDemo();
+    cfg.clientId = $("#clientId").value.trim(); save(); toast("Client-ID gespeichert");
+  };
+  $("#addRoom").onclick = () => {
+    if (demo) { toast("Erst die Demo beenden"); return; }
+    const name = $("#newName").value.trim();
+    if (!name) { toast("Bitte einen Namen eingeben"); return; }
+    startLogin({ id: rand(8), name, emoji: pickEmoji });
+  };
+  $("#closeSettings").onclick = closeSettings;
+  $("#settingsBtn").onclick = openSettings;
+  $("#refreshBtn").onclick = () => { demo ? render() : refreshAll(); toast("Aktualisiert"); };
+  $("#demoBtn").onclick = () => { demo ? exitDemo() : startDemo(); renderSettings(); closeSettings(); };
+  document.addEventListener("click", e => {
+    if (e.target.closest("[data-open-settings]")) openSettings();
+    if (e.target.closest("[data-stop-all]")) actions.stopAll();
+  });
+
+  /* ---------- Box-Auswahl ---------- */
+  let devRoom = null;
+  async function openDevices(room) {
+    devRoom = room;
+    $("#devTitle").textContent = "Box für " + room.name;
+    $("#devList").innerHTML = `<div class="msg info">Suche Geräte…</div>`;
+    $("#devices").classList.add("show");
+    try {
+      const d = await api(room, "GET", "/me/player/devices");
+      const list = d?.devices || [];
+      $("#devList").innerHTML = list.length ? list.map(x => `
+        <button class="devbtn" data-id="${esc(x.id)}" data-name="${esc(x.name)}">
+          ${x.type === "Speaker" ? "🔊" : x.type === "Smartphone" ? "📱" : x.type === "Computer" ? "💻" : "🎧"} ${esc(x.name)}
+          <small>${esc(x.type)}${x.id === room.deviceId ? " · aktuell gewählt" : ""}</small>
+        </button>`).join("") : `<div class="msg warn">Für dieses Konto ist gerade kein Gerät sichtbar.</div>`;
+    } catch (e) {
+      $("#devList").innerHTML = `<div class="msg err">${esc(e.message)}</div>`;
+    }
+  }
+  $("#devList").addEventListener("click", e => {
+    const b = e.target.closest(".devbtn"); if (!b || !devRoom) return;
+    devRoom.deviceId = b.dataset.id; devRoom.deviceName = b.dataset.name; save();
+    $("#devices").classList.remove("show");
+    toast(devRoom.name + " → " + devRoom.deviceName);
+    render(); refreshRoom(devRoom);
+  });
+  $("#devReload").onclick = () => devRoom && openDevices(devRoom);
+  $("#devClose").onclick = () => $("#devices").classList.remove("show");
+
+  /* ---------- Demo ---------- */
+  let realCfg = null;
+  const demoSongs = [["Lieblingslied","Die Kinderband"],["Sommer im Garten","Lalala"],["Dino-Rock","T-Rex & Freunde"],["Gute Nacht","Sandmann-Chor"]];
+  function demoNext(room) {
+    const p = live[room.id].player; p._i = (p._i + 1) % demoSongs.length;
+    p.item.name = demoSongs[p._i][0]; p.item.artists = [{ name: demoSongs[p._i][1] }]; p.progress_ms = 0;
+  }
+  function startDemo() {
+    demo = true; realCfg = cfg;
+    cfg = { clientId: "", rooms: [
+      { id: "d1", name: "Zimmer Mia", emoji: "🦄", account: "mia.kids", deviceId: "e1", deviceName: "Echo Dot Mia" },
+      { id: "d2", name: "Zimmer Ben", emoji: "🦖", account: "ben.kids", deviceId: "e2", deviceName: "Echo Ben" }
+    ]};
+    cfg.rooms.forEach((r, i) => {
+      live[r.id] = {
+        devices: [{ id: r.deviceId, name: r.deviceName }],
+        playlists: [{ name: "Lieblingslieder", uri: "Lieblingslieder" }, { name: "Einschlafmusik", uri: "Einschlafmusik" }, { name: "Hörspiele", uri: "Hörspiele" }],
+        player: { _i: i, is_playing: i === 0, progress_ms: 64000, device: { id: r.deviceId, volume_percent: 35 + i * 20 },
+          item: { name: demoSongs[i][0], artists: [{ name: demoSongs[i][1] }], duration_ms: 180000, album: { images: [] } } }
+      };
+    });
+    render();
+  }
+  function exitDemo() {
+    demo = false; cfg = realCfg || load(); realCfg = null;
+    Object.keys(live).forEach(k => delete live[k]);
+    render(); refreshAll();
+  }
+
+  /* ---------- Start ---------- */
+  (async () => {
+    const newRoom = await handleRedirect();
+    render();
+    refreshAll();
+    if (newRoom && !newRoom.deviceId) openDevices(newRoom);
+    else if (!cfg.clientId && !cfg.rooms.length) openSettings();
+    setInterval(() => { if (!demo && document.visibilityState === "visible") refreshAll(); }, POLL_MS);
+    document.addEventListener("visibilitychange", () => { if (!demo && document.visibilityState === "visible") refreshAll(); });
+  })();
+})();
+</script>
+</body>
+</html>
