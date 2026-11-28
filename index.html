@@ -3,8 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#12141c">
+<meta name="theme-color" content="#121212">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Musik">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Musik-Zentrale · Eltern-Dashboard</title>
 <style>
   :root{
@@ -176,6 +181,26 @@
   .favlist .item{padding:8px 10px}
   .favlist .thumb{width:40px;height:40px}
 
+  .room{transition:background-color .6s}
+  .bm .grow small{color:var(--accent)}
+  .bm .mini{font-size:15px}
+  .bmbar{display:block;height:3px;background:rgba(255,255,255,.2);border-radius:3px;margin-top:5px;overflow:hidden}
+  .bmbar i{display:block;height:100%;background:var(--accent)}
+  /* Hörzeit */
+  .stat{background:#333;border-radius:10px;padding:14px;margin:12px 0}
+  .stat h3{margin:0 0 2px;font-size:17px}
+  .stat .nums{display:flex;gap:18px;margin:8px 0 12px;flex-wrap:wrap}
+  .stat .nums div{font-size:12px;color:var(--muted)}
+  .stat .nums b{display:block;font-size:20px;color:var(--text);font-weight:800}
+  .bars{display:flex;align-items:flex-end;gap:6px;height:90px;margin-bottom:4px}
+  .bars div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px;font-size:10px;color:var(--muted)}
+  .bars i{display:block;width:100%;max-width:28px;background:var(--accent);border-radius:4px 4px 0 0;min-height:2px}
+  .bars div.today{color:#fff;font-weight:700}
+  .top{margin:10px 0 0;padding:0;list-style:none;font-size:13px}
+  .top li{display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-top:1px solid #444}
+  .top li span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .top li em{font-style:normal;color:var(--muted);flex:none}
+
   /* Kinder-Ansicht */
   body.kid header .row{display:none}
   body.kid .acct, body.kid [data-room-menu], body.kid .stopall, body.kid .pl{display:none}
@@ -205,6 +230,7 @@
     <h1>Musik-Zentrale<small id="subtitle">Eltern-Dashboard</small></h1>
   </div>
   <div class="row">
+    <button class="iconbtn" id="statsBtn" title="Hörzeit"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></svg></button>
     <button class="iconbtn" id="refreshBtn" title="Aktualisieren"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></svg></button>
     <button class="iconbtn" id="settingsBtn" title="Einstellungen"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   </div>
@@ -254,6 +280,16 @@
       <button class="btn ghost" id="devReload">Neu laden</button>
       <button class="btn ghost" id="devClose">Abbrechen</button>
     </div>
+  </div>
+</div>
+
+<!-- Hörzeit -->
+<div class="overlay" id="stats">
+  <div class="sheet">
+    <h2>Hörzeit</h2>
+    <div id="statsBody"></div>
+    <p>Gezählt werden Titel, die Spotify als gehört meldet – das ist ein ungefährer Wert. Spotify gibt nur die letzten 50 Titel heraus: Öffne das Dashboard mindestens einmal am Tag, dann fehlt nichts. Läuft ein Zimmer über ein Eltern-Konto, zählt dessen eigene Musik mit.</p>
+    <div class="sheet-actions"><button class="btn" id="statsClose">Fertig</button></div>
   </div>
 </div>
 
@@ -498,6 +534,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         }).catch(() => {});
       } else L.queue = [];
       if (L.recentOpen) loadRecent(room, true);
+      trackBookmark(room, player);
+      if (!L.lastSync || Date.now() - L.lastSync > 5 * 60000) syncLog(room);
       if (!L.playlists) {
         api(room, "GET", "/me/playlists?limit=50")
           .then(p => { L.playlists = p?.items?.filter(Boolean) || []; renderRoom(room); })
@@ -718,6 +756,138 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     playItem(room, x);
   }
 
+  /* ---------- Lesezeichen ---------- */
+  function trackBookmark(room, p) {
+    if (!p?.item || p.device?.id !== room.deviceId || p.context?.type !== "album") return;
+    const it = p.item, alb = it.album || {}, uri = p.context.uri;
+    room.bm ||= {};
+    const total = alb.total_tracks || 0;
+    const nearEnd = (it.duration_ms || 0) - (p.progress_ms || 0) < 20000;
+    if (total && it.track_number >= total && nearEnd) {          // Hörspiel zu Ende → Lesezeichen weg
+      if (room.bm[uri]) { delete room.bm[uri]; save(); }
+      return;
+    }
+    if (!room.bm[uri] && it.track_number === 1 && p.progress_ms < 15000) return;   // gerade erst gestartet
+    room.bm[uri] = { uri, track: it.uri, pos: p.progress_ms || 0, no: it.track_number || 1, of: total, dur: it.duration_ms || 0,
+      name: alb.name || it.name, img: midImg(it), at: Date.now() };
+    const keep = Object.values(room.bm).sort((a, b) => b.at - a.at).slice(0, 8);
+    room.bm = Object.fromEntries(keep.map(b => [b.uri, b]));
+    save();
+  }
+  function playBookmark(room, b) {
+    if (!room.deviceId) { toast("Erst eine Box auswählen"); return; }
+    const label = "▶ Weiter: " + b.name + " · Kapitel " + b.no + " bei " + fmt(b.pos);
+    if (demo) return act(room, () => { const p = live[room.id].player; p.is_playing = true; p.item.name = b.name; p.progress_ms = b.pos; }, label);
+    return act(room, () => playOnBox(room, { context_uri: b.uri, offset: { uri: b.track }, position_ms: Math.max(0, b.pos - 3000) }), label);
+  }
+  function restartBookmark(room, b) {
+    delete room.bm[b.uri]; save();
+    if (demo) return act(room, () => { const p = live[room.id].player; p.is_playing = true; p.item.name = b.name; p.progress_ms = 0; }, "▶ Von vorne: " + b.name);
+    return act(room, () => playOnBox(room, { context_uri: b.uri }), "▶ Von vorne: " + b.name);
+  }
+  function bookmarksFor(room, p) {
+    const cur = p?.device?.id === room.deviceId ? p?.context?.uri : null;
+    return Object.values(room.bm || {}).filter(b => b.uri !== cur).sort((a, b) => b.at - a.at).slice(0, 3);
+  }
+
+  /* ---------- Hörzeit ---------- */
+  const DAY = 86400000;
+  async function syncLog(room) {
+    const L = live[room.id] ||= {};
+    L.lastSync = Date.now();
+    if (demo || !room.token || !hasScope(room, "user-read-recently-played")) return;
+    try {
+      const j = await api(room, "GET", "/me/player/recently-played?limit=50");
+      room.log ||= [];
+      const maxT = room.log.length ? room.log[room.log.length - 1].t : 0;
+      const add = (j?.items || []).map(it => ({
+        t: Date.parse(it.played_at), d: it.track?.duration_ms || 0, n: it.track?.name || "",
+        c: it.track?.album?.album_type === "single" ? (it.track?.artists?.[0]?.name || it.track?.name) : (it.track?.album?.name || ""),
+      })).filter(x => x.t > maxT).sort((a, b) => a.t - b.t);
+      if (add.length) {
+        room.log.push(...add);
+        const cut = Date.now() - 35 * DAY;
+        room.log = room.log.filter(x => x.t > cut).slice(-3000);
+        save();
+      }
+    } catch {}
+  }
+  const dayStart = d => { const x = new Date(d); x.setHours(0, 0, 0, 0); return x.getTime(); };
+  function hm(ms) {
+    const m = Math.round(ms / 60000);
+    return m < 60 ? m + " Min." : Math.floor(m / 60) + " Std. " + (m % 60) + " Min.";
+  }
+  function statsHTML(room) {
+    const log = room.log || [];
+    const today = dayStart(Date.now());
+    const days = [];
+    for (let i = 6; i >= 0; i--) {
+      const s = today - i * DAY, e = s + DAY;
+      days.push({ s, ms: log.filter(x => x.t >= s && x.t < e).reduce((a, x) => a + x.d, 0) });
+    }
+    const max = Math.max(1, ...days.map(d => d.ms));
+    const week = days.reduce((a, d) => a + d.ms, 0);
+    const per = {};
+    log.filter(x => x.t >= today - 6 * DAY).forEach(x => { per[x.c || x.n] = (per[x.c || x.n] || 0) + x.d; });
+    const top = Object.entries(per).sort((a, b) => b[1] - a[1]).slice(0, 5);
+    const wd = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"];
+    if (!log.length && !demo && !hasScope(room, "user-read-recently-played"))
+      return `<div class="stat"><h3>${esc(room.emoji || "")} ${esc(room.name)}</h3><div class="msg warn">Dafür braucht die Anmeldung eine neue Berechtigung: unter ⚙ bei ${esc(room.name)} einmal auf ↺ tippen.</div></div>`;
+    return `<div class="stat">
+      <h3>${esc(room.emoji || "")} ${esc(room.name)}</h3>
+      <div class="nums"><div><b>${hm(days[6].ms)}</b>heute</div><div><b>${hm(week)}</b>letzte 7 Tage</div><div><b>${hm(week / 7)}</b>pro Tag im Schnitt</div></div>
+      <div class="bars">${days.map((d, i) => `<div class="${i === 6 ? "today" : ""}" title="${hm(d.ms)}"><i style="height:${d.ms / max * 70}px"></i>${i === 6 ? "heute" : wd[new Date(d.s).getDay()]}</div>`).join("")}</div>
+      ${top.length ? `<ul class="top">${top.map(([n, ms]) => `<li><span>${esc(n)}</span><em>${hm(ms)}</em></li>`).join("")}</ul>` : `<div class="msg info">Noch keine Daten – kommt, sobald gehört wurde.</div>`}
+    </div>`;
+  }
+  async function openStats() {
+    $("#statsBody").innerHTML = shownRooms().map(statsHTML).join("");
+    $("#stats").classList.add("show");
+    await Promise.all(shownRooms().map(syncLog));
+    if ($("#stats").classList.contains("show")) $("#statsBody").innerHTML = shownRooms().map(statsHTML).join("");
+  }
+  $("#statsBtn").onclick = openStats;
+  $("#statsClose").onclick = () => $("#stats").classList.remove("show");
+  $("#stats").addEventListener("click", e => { if (e.target === $("#stats")) $("#stats").classList.remove("show"); });
+
+  /* ---------- Farbe aus dem Cover ---------- */
+  const colorCache = {};
+  function coverColor(url, done) {
+    if (!url) return "";
+    if (url in colorCache) return colorCache[url];
+    colorCache[url] = "";
+    const im = new Image();
+    im.crossOrigin = "anonymous";
+    im.onload = () => {
+      try {
+        const c = document.createElement("canvas"); c.width = c.height = 24;
+        const g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(im, 0, 0, 24, 24);
+        const px = g.getImageData(0, 0, 24, 24).data;
+        let r = 0, gg = 0, b = 0, w = 0;
+        for (let i = 0; i < px.length; i += 4) {
+          const R = px[i], G = px[i + 1], B = px[i + 2];
+          const mx = Math.max(R, G, B), mn = Math.min(R, G, B);
+          const sat = mx ? (mx - mn) / mx : 0;
+          const wt = 0.15 + sat * sat * 3 * (mx > 40 && mx < 245 ? 1 : 0.2);   // bunte Pixel zählen mehr
+          r += R * wt; gg += G * wt; b += B * wt; w += wt;
+        }
+        r /= w; gg /= w; b /= w;
+        // nach HSL, dann auf angenehme Helligkeit/Sättigung bringen
+        const R = r / 255, G = gg / 255, B = b / 255, mx = Math.max(R, G, B), mn = Math.min(R, G, B);
+        let h = 0, sl = 0; const l = (mx + mn) / 2, d = mx - mn;
+        if (d) {
+          sl = d / (1 - Math.abs(2 * l - 1));
+          h = mx === R ? ((G - B) / d) % 6 : mx === G ? (B - R) / d + 2 : (R - G) / d + 4;
+          h = Math.round(h * 60); if (h < 0) h += 360;
+        }
+        colorCache[url] = `hsl(${h} ${Math.round(Math.min(.75, Math.max(sl, .25)) * 100)}% ${Math.round(Math.min(.38, Math.max(l, .24)) * 100)}%)`;
+        done && done();
+      } catch { colorCache[url] = ""; }
+    };
+    im.src = url;
+    return "";
+  }
+
   /* ---------- Icons ---------- */
   const IC = {
     play: '<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.1v13.8c0 .8.9 1.3 1.6.8l10.4-6.9a1 1 0 0 0 0-1.6L9.6 4.3C8.9 3.8 8 4.3 8 5.1z"/></svg>',
@@ -912,6 +1082,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         p.is_playing = true; p.progress_ms = 0; p.item.name = x.name; p.item.artists = [{ name: subline(x) }];
       }, "▶ " + x.name);
     }
+    const b = x.kind === "album" && room.bm?.[x.uri];
+    if (b) return playBookmark(room, b);
     const body = x.kind === "track" ? { uris: [x.uri] } : { context_uri: x.uri };
     return act(room, () => playOnBox(room, body), "▶ " + x.name);
   }
@@ -941,6 +1113,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const item = onBox ? p?.item : null;
     const imgs = item?.album?.images || item?.images || [];
     const img = imgs[0]?.url || "";
+    const cc = coverColor(imgs[imgs.length - 1]?.url || "", () => renderRoom(room));
+    el.parentElement.style.setProperty("--rc", cc || roomColor(room));
+    const bms = bookmarksFor(room, p);
     const artist = item?.artists?.map(a => a.name).join(", ") || item?.show?.name || "";
     const vol = onBox ? (p.device.volume_percent ?? dev?.volume_percent ?? 50) : (dev?.volume_percent ?? 50);
     const dur = item?.duration_ms || 0, cur = onBox ? progressOf(L) : 0;
@@ -995,6 +1170,14 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         const qi = q.album?.images || q.images || []; const qimg = qi.length ? qi[qi.length - 1].url : "";
         return `<div class="qitem"><span class="thumb" style="${qimg ? `background-image:url('${esc(qimg)}')` : ""}">${qimg ? "" : "♪"}</span><span>${esc(q.name)} <i>· ${esc((q.artists || []).map(a => a.name).join(", ") || q.show?.name || "")}</i></span></div>`;
       }).join("")}</div>` : ""}
+      ${bms.length ? `<div class="sect"><small>▶ Weiterhören</small>${bms.map((b, i) => `
+        <div class="res bm" role="button" tabindex="0" data-bm="${i}">
+          <span class="thumb" style="${b.img ? `background-image:url('${esc(b.img)}')` : ""}">${b.img ? "" : "♪"}</span>
+          <span class="grow"><b>${esc(b.name)}</b><small>Kapitel ${b.no}${b.of ? " von " + b.of : ""} · bei ${fmt(b.pos)}</small>
+            <span class="bmbar"><i style="width:${b.of ? Math.min(100, ((b.no - 1) + (b.dur ? b.pos / b.dur : 0)) / b.of * 100) : 0}%"></i></span></span>
+          <button class="mini" data-bmrestart title="Von vorne">↺</button>
+          <button class="mini" data-bmdel title="Lesezeichen löschen">✕</button>
+        </div>`).join("")}</div>` : ""}
       ${room.favs?.length ? `<div class="sect"><small>♥ Lieblinge</small><div class="favs">${room.favs.map((f, i) => `
         <button class="fav" data-favplay="${i}" ${canCtl ? "" : "disabled"}><span class="thumb" style="${f.img ? `background-image:url('${esc(f.img)}')` : ""}">${f.img ? "" : "♪"}</span><b>${esc(f.name)}</b></button>`).join("")}</div></div>` : ""}
       <details class="sect recent" data-recent ${L.recentOpen ? "open" : ""}><summary>Zuletzt gehört</summary>
@@ -1023,6 +1206,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const pick = el.querySelector("[data-pick]");
     if (pick) pick.onclick = e => { e.preventDefault(); openDevices(room); };
     el.querySelector("[data-room-menu]").onclick = () => openRoomSet(room);
+    el.querySelectorAll("[data-bm]").forEach(row => row.onclick = e => {
+      const b = bms[+row.dataset.bm];
+      if (e.target.closest("[data-bmdel]")) { delete room.bm[b.uri]; save(); renderRoom(room); return; }
+      if (e.target.closest("[data-bmrestart]")) return restartBookmark(room, b);
+      playBookmark(room, b);
+    });
     el.querySelectorAll("[data-favplay]").forEach(b => b.onclick = () => playFav(room, room.favs[+b.dataset.favplay]));
     el.querySelectorAll("[data-recentplay]").forEach(b => b.onclick = () => playRecent(room, L.recent[+b.dataset.recentplay]));
     const rl = el.querySelector("[data-relogin-recent]");
@@ -1249,13 +1438,24 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const p = live[room.id].player; p._i = (p._i + 1) % demoSongs.length;
     p.item.name = demoSongs[p._i][0]; p.item.artists = [{ name: demoSongs[p._i][1] }]; p.progress_ms = 0;
   }
+  function demoLog(names) {
+    const out = [], now = Date.now();
+    for (let d = 6; d >= 0; d--) {
+      const n = 6 + Math.round(Math.random() * 18);
+      for (let i = 0; i < n; i++) out.push({ t: now - d * DAY - (n - i) * 240000, d: 180000 + Math.random() * 180000, n: "Titel", c: names[(i + d) % names.length] });
+    }
+    return out.sort((a, b) => a.t - b.t);
+  }
   function startDemo() {
     demo = true; realCfg = cfg;
     cfg = { clientId: "", rooms: [
       { id: "d1", name: "Zimmer Mia", emoji: "🦄", account: "mia.kids", deviceId: "e1", deviceName: "Echo Dot Mia", maxVol: 60,
         favs: [{ uri: "f1", name: "Bibi Blocksberg", kind: "album", img: "" }, { uri: "f2", name: "Einschlafmusik", kind: "playlist", img: "" }, { uri: "f3", name: "Die drei ??? Kids", kind: "album", img: "" }],
-        night: { uri: "f2", name: "Einschlafmusik", vol: 20, min: 30 } },
-      { id: "d2", name: "Zimmer Ben", emoji: "🦖", account: "ben.kids", deviceId: "e2", deviceName: "Echo Ben" }
+        night: { uri: "f2", name: "Einschlafmusik", vol: 20, min: 30 },
+        bm: { b1: { uri: "b1", track: "t5", pos: 204000, no: 5, of: 12, dur: 300000, name: "Bibi Blocksberg – Der Wetterzauber", img: "", at: Date.now() },
+              b2: { uri: "b2", track: "t2", pos: 61000, no: 2, of: 9, dur: 240000, name: "Die drei ??? Kids – Folge 7", img: "", at: Date.now() - 9e6 } },
+        log: demoLog(["Bibi Blocksberg", "Die drei ??? Kids", "Einschlafmusik", "Benjamin Blümchen"]) },
+      { id: "d2", name: "Zimmer Ben", emoji: "🦖", account: "ben.kids", deviceId: "e2", deviceName: "Echo Ben", log: demoLog(["Dino-Rock", "Paw Patrol", "Gute Nacht Lieder"]) }
     ]};
     cfg.rooms.forEach((r, i) => {
       live[r.id] = {
