@@ -85,6 +85,25 @@
   .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--card2);
     border:1px solid var(--line);padding:10px 16px;border-radius:12px;font-size:14px;z-index:30;opacity:0;transition:opacity .25s;pointer-events:none}
   .toast.show{opacity:1}
+  /* Suche */
+  .room-main{display:flex;flex-direction:column;gap:14px}
+  .search{display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:14px}
+  .search form{display:flex;gap:8px}
+  .search input[type=search]{flex:1;min-width:0;background:var(--card2);color:var(--text);border:1px solid var(--line);
+    border-radius:12px;padding:11px 12px;font-size:15px}
+  .chips{display:flex;gap:6px;flex-wrap:wrap}
+  .chip{border:1px solid var(--line);background:var(--card2);color:var(--muted);border-radius:999px;padding:6px 11px;font-size:13px;cursor:pointer}
+  .chip.sel{background:var(--accent);color:#06210f;border-color:var(--accent);font-weight:600}
+  .results{display:flex;flex-direction:column;gap:6px;max-height:360px;overflow:auto}
+  .results:empty{display:none}
+  .res{display:flex;align-items:center;gap:10px;background:var(--card2);border:1px solid transparent;border-radius:12px;padding:8px;
+    color:var(--text);text-align:left;cursor:pointer;width:100%;font:inherit}
+  .res:active{border-color:var(--accent)}
+  .thumb{width:46px;height:46px;border-radius:8px;background:#333 center/cover no-repeat;flex:none;display:flex;align-items:center;justify-content:center;color:var(--muted)}
+  .res .grow{flex:1;min-width:0}
+  .res b{display:block;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .res small{display:block;font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .res .play{font-size:18px;color:var(--accent);padding:0 4px}
 </style>
 </head>
 <body>
@@ -375,15 +394,129 @@
         <button class="btn" data-open-settings>Einrichten</button></div>`;
       return;
     }
-    main.innerHTML = cfg.rooms.map(r => `<section class="room" id="room-${esc(r.id)}"></section>`).join("") +
+    main.innerHTML = cfg.rooms.map(r => `<section class="room" id="room-${esc(r.id)}"><div class="room-main"></div>${searchHTML(r)}</section>`).join("") +
       (cfg.rooms.length > 1 ? `<div style="grid-column:1/-1;text-align:center"><button class="btn ghost" data-stop-all>⏸ Alle Boxen pausieren</button></div>` : "");
-    cfg.rooms.forEach(renderRoom);
+    cfg.rooms.forEach(r => { renderRoom(r); bindSearch(r); });
+  }
+
+  /* ---------- Suche ---------- */
+  const FILTERS = [
+    ["alles", "Alles", "album,playlist,track,artist"],
+    ["hoer", "Hörspiele & Alben", "album"],
+    ["musik", "Lieder", "track"],
+    ["pl", "Playlists", "playlist"]
+  ];
+  const KIND = { album: "Album / Hörspiel", playlist: "Playlist", track: "Lied", artist: "Künstler*in" };
+
+  function searchHTML(room) {
+    const f = (live[room.id] ||= {}).filter || "alles";
+    return `<div class="search">
+      <form data-sform>
+        <input type="search" data-q placeholder="Hörspiel oder Lied suchen…" enterkeyhint="search" autocomplete="off">
+        <button class="btn" type="submit" aria-label="Suchen">🔍</button>
+      </form>
+      <div class="chips">${FILTERS.map(([k, label]) => `<button type="button" class="chip ${k === f ? "sel" : ""}" data-filter="${k}">${label}</button>`).join("")}</div>
+      <div class="results" data-res></div>
+    </div>`;
+  }
+
+  function bindSearch(room) {
+    const sec = document.getElementById("room-" + room.id);
+    if (!sec) return;
+    const S = (live[room.id] ||= {});
+    S.filter ||= "alles";
+    const input = sec.querySelector("[data-q]");
+    if (S.query) input.value = S.query;
+    if (S.results?.length) showResults(room);
+    sec.querySelector("[data-sform]").onsubmit = e => { e.preventDefault(); input.blur(); doSearch(room); };
+    input.oninput = () => { if (!input.value.trim()) { S.results = []; S.query = ""; sec.querySelector("[data-res]").innerHTML = ""; } };
+    sec.querySelectorAll("[data-filter]").forEach(b => b.onclick = () => {
+      S.filter = b.dataset.filter;
+      sec.querySelectorAll("[data-filter]").forEach(x => x.classList.toggle("sel", x === b));
+      if (input.value.trim()) doSearch(room);
+    });
+  }
+
+  function pickImg(x) {
+    const imgs = x.images?.length ? x.images : x.album?.images || [];
+    return imgs.length ? imgs[imgs.length - 1].url : "";   // kleinstes Bild
+  }
+  function subline(x) {
+    const by = x.artists?.map(a => a.name).join(", ");
+    if (x.kind === "album") return (by ? by + " · " : "") + (x.total_tracks ? x.total_tracks + " Titel" : "Album");
+    if (x.kind === "playlist") return "Playlist" + (x.owner?.display_name ? " · " + x.owner.display_name : "");
+    if (x.kind === "track") return (by || "") + (x.album?.name ? " · " + x.album.name : "");
+    return KIND[x.kind] || "";
+  }
+
+  async function doSearch(room) {
+    const sec = document.getElementById("room-" + room.id);
+    const S = live[room.id];
+    const q = sec.querySelector("[data-q]").value.trim();
+    const box = sec.querySelector("[data-res]");
+    if (!q) { box.innerHTML = ""; return; }
+    S.query = q;
+    box.innerHTML = `<div class="msg info">Suche „${esc(q)}“…</div>`;
+    try {
+      let items;
+      if (demo) items = demoSearch(q);
+      else {
+        const type = FILTERS.find(f => f[0] === S.filter)[2];
+        const j = await api(room, "GET", `/search?q=${encodeURIComponent(q)}&type=${type}&limit=8&market=from_token`);
+        const take = (list, kind) => (list?.items || []).filter(Boolean).map(x => ({ ...x, kind }));
+        items = [
+          ...take(j?.albums, "album"), ...take(j?.playlists, "playlist"),
+          ...take(j?.tracks, "track"), ...take(j?.artists, "artist")
+        ];
+      }
+      S.results = items;
+      showResults(room);
+    } catch (e) {
+      box.innerHTML = `<div class="msg err">Suche fehlgeschlagen: ${esc(e.message)}</div>`;
+    }
+  }
+
+  function showResults(room) {
+    const sec = document.getElementById("room-" + room.id);
+    const S = live[room.id];
+    const box = sec.querySelector("[data-res]");
+    if (!S.results.length) { box.innerHTML = `<div class="msg info">Nichts gefunden. Anders schreiben oder Filter ändern?</div>`; return; }
+    box.innerHTML = S.results.map((x, i) => {
+      const img = pickImg(x);
+      return `<button class="res" data-i="${i}">
+        <span class="thumb" style="${img ? `background-image:url('${esc(img)}')` : ""}">${img ? "" : "♪"}</span>
+        <span class="grow"><b>${esc(x.name)}</b><small>${esc(KIND[x.kind])} · ${esc(subline(x))}</small></span>
+        <span class="play">▶</span>
+      </button>`;
+    }).join("");
+    box.querySelectorAll(".res").forEach(b => b.onclick = () => playItem(room, S.results[+b.dataset.i]));
+  }
+
+  function playItem(room, x) {
+    if (!room.deviceId) { toast("Erst eine Box für " + room.name + " auswählen"); return; }
+    if (demo) {
+      return act(room, () => {
+        const p = live[room.id].player;
+        p.is_playing = true; p.progress_ms = 0; p.item.name = x.name; p.item.artists = [{ name: subline(x) }];
+      }, "▶ " + x.name);
+    }
+    const body = x.kind === "track" ? { uris: [x.uri] } : { context_uri: x.uri };
+    return act(room, () => api(room, "PUT", "/me/player/play?" + devQ(room), body), "▶ " + x.name);
+  }
+
+  function demoSearch(q) {
+    return [
+      { kind: "album", name: q + " – Folge 1", artists: [{ name: "Hörspiel-Studio" }], total_tracks: 12 },
+      { kind: "album", name: q + " – Folge 2", artists: [{ name: "Hörspiel-Studio" }], total_tracks: 10 },
+      { kind: "playlist", name: q + " Mix", owner: { display_name: "Spotify" } },
+      { kind: "track", name: q + " (Titelsong)", artists: [{ name: "Die Kinderband" }], album: { name: "Best of" } }
+    ];
   }
 
   function fmt(ms) { const s = Math.floor((ms || 0) / 1000); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
 
   function renderRoom(room) {
-    const el = document.getElementById("room-" + room.id);
+    const el = document.getElementById("room-" + room.id)?.querySelector(".room-main");
     if (!el) return;
     const L = live[room.id] || {};
     const devices = L.devices || [];
