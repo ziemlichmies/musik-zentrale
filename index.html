@@ -144,6 +144,54 @@
   .emojis{display:flex;gap:6px;flex-wrap:wrap}
   .emojis button{font-size:22px;width:44px;height:44px;border-radius:50%;background:#3e3e3e;border:2px solid transparent;cursor:pointer}
   .emojis button.sel{border-color:var(--accent)}
+  /* Neue Features */
+  .iconbtn.sm{width:34px;height:34px;background:rgba(0,0,0,.3);flex:none}
+  .extras{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .night{padding:8px 14px;font-size:13px}
+  .pill{display:inline-flex;align-items:center;gap:6px;background:rgba(0,0,0,.35);color:var(--text);border-radius:999px;padding:6px 6px 6px 12px;font-size:13px;font-weight:600}
+  .pill button{border:none;background:rgba(255,255,255,.15);color:var(--text);width:24px;height:24px;border-radius:50%;cursor:pointer;font-size:12px}
+  .capbadge{font-size:12px;color:var(--muted);background:rgba(0,0,0,.3);border-radius:999px;padding:5px 10px}
+  .sect>small,.sect summary{display:block;font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+  .sect summary{cursor:pointer;list-style:none;margin:0}
+  .sect summary::-webkit-details-marker{display:none}
+  .sect summary::after{content:" ▸"} .sect[open] summary::after{content:" ▾"}
+  .sect[open] summary{margin-bottom:6px}
+  .qitem{display:flex;gap:10px;align-items:center;font-size:13px;padding:3px 0;color:var(--text);min-width:0}
+  .qitem .thumb{width:32px;height:32px}
+  .qitem .thumb{flex:none}
+  .qitem span:not(.thumb){white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
+  .qitem span i{color:var(--muted);font-style:normal}
+  .favs{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
+  .fav{flex:none;width:86px;background:none;border:none;color:var(--text);cursor:pointer;text-align:left;padding:0;font:inherit}
+  .fav .thumb{width:86px;height:86px;border-radius:6px;box-shadow:0 4px 12px rgba(0,0,0,.4);font-size:26px}
+  .fav b{display:block;font-size:12px;font-weight:600;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .fav:active .thumb{transform:scale(.95)}
+  .res .mini{width:34px;height:34px;border-radius:50%;border:none;background:transparent;color:var(--muted);cursor:pointer;font-size:18px;flex:none}
+  .res .mini:hover{color:#fff;background:rgba(255,255,255,.1)}
+  .res .mini.on{color:var(--accent)}
+  .res{user-select:none}
+  .recent .res{padding:5px 8px}
+  .recent .thumb{width:40px;height:40px}
+  .sheet .vol output{width:44px}
+  .favlist .item{padding:8px 10px}
+  .favlist .thumb{width:40px;height:40px}
+
+  /* Kinder-Ansicht */
+  body.kid header .row{display:none}
+  body.kid .acct, body.kid [data-room-menu], body.kid .stopall, body.kid .pl{display:none}
+  body.kid main{grid-template-columns:1fr;max-width:640px}
+  body.kid .greet{font-size:32px;text-align:center}
+  body.kid .art{max-width:340px}
+  body.kid .ctl.big{width:84px;height:84px}
+  body.kid .ctl{width:58px;height:58px}
+  body.kid .ctl svg{transform:scale(1.25)}
+  body.kid .ctl.sm{display:none}
+  body.kid .controls{justify-content:center;gap:28px}
+  body.kid .favs{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));overflow:visible;gap:14px}
+  body.kid .fav{width:auto}
+  body.kid .fav .thumb{width:100%;height:auto;aspect-ratio:1;font-size:44px}
+  body.kid .fav b{font-size:15px}
+  body.kid .night{font-size:16px;padding:12px 20px}
   .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#fff;color:#000;font-weight:600;
     padding:11px 18px;border-radius:8px;font-size:14px;z-index:30;opacity:0;transition:opacity .25s;pointer-events:none;box-shadow:0 8px 24px rgba(0,0,0,.5);max-width:90vw;text-align:center}
   .toast.show{opacity:1}
@@ -209,11 +257,45 @@
   </div>
 </div>
 
+<!-- Zimmer-Einstellungen -->
+<div class="overlay" id="roomset">
+  <div class="sheet">
+    <h2 id="rsTitle">Zimmer</h2>
+    <label>Maximale Lautstärke</label>
+    <div class="vol"><input type="range" id="rsMax" min="10" max="100" step="5"><output id="rsMaxOut"></output></div>
+    <p>Wird es lauter gestellt (auch per Alexa), regelt das Dashboard wieder herunter – solange es irgendwo geöffnet ist. 100 % = keine Grenze.</p>
+
+    <label>Gute-Nacht-Knopf</label>
+    <select id="rsNightUri"></select>
+    <div class="row" style="margin-top:10px">
+      <div class="vol" style="flex:1">🔉<input type="range" id="rsNightVol" min="5" max="60" step="5"><output id="rsNightVolOut"></output></div>
+      <select id="rsNightMin" style="flex:none;width:auto">
+        <option value="15">15 Min.</option><option value="20">20 Min.</option><option value="30">30 Min.</option>
+        <option value="45">45 Min.</option><option value="60">60 Min.</option><option value="90">90 Min.</option>
+      </select>
+    </div>
+    <p>Startet leise, wird in der letzten Minute langsam leiser und geht dann aus. Auch der Timer läuft nur, solange das Dashboard geöffnet ist.</p>
+
+    <label>Lieblinge</label>
+    <div class="list favlist" id="rsFavs"></div>
+
+    <label>Kinder-Ansicht</label>
+    <p>Vereinfachte Seite nur für dieses Zimmer – große Bilder, keine Einstellungen. Zurück zur Eltern-Ansicht: Logo oben links 3 Sekunden gedrückt halten.</p>
+    <div class="sheet-actions" style="justify-content:flex-start;margin-top:0">
+      <button class="btn ghost" id="rsKidQR">📱 Kinder-Tablet per QR</button>
+      <button class="btn ghost" id="rsKidHere">Auf diesem Gerät</button>
+    </div>
+    <div class="sheet-actions">
+      <button class="btn" id="rsClose">Fertig</button>
+    </div>
+  </div>
+</div>
+
 <!-- Übertragen -->
 <div class="overlay" id="share">
   <div class="sheet" style="text-align:center">
-    <h2>Auf anderes Gerät übertragen</h2>
-    <p>Scanne den Code mit der Handy-Kamera. Alle Zimmer und Boxen sind dort sofort eingerichtet – ohne neue Anmeldung.</p>
+    <h2 id="shareTitle">Auf anderes Gerät übertragen</h2>
+    <p id="shareText">Scanne den Code mit der Handy-Kamera. Alle Zimmer und Boxen sind dort sofort eingerichtet – ohne neue Anmeldung.</p>
     <div id="qrBox" class="qrbox"></div>
     <div class="msg warn" style="text-align:left">Der Code ist wie ein Schlüssel zu euren Spotify-Konten: nicht fotografieren oder weiterschicken. Schließe das Fenster nach dem Scannen.</div>
     <div class="sheet-actions" style="justify-content:center">
@@ -237,12 +319,14 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   const STORE = "musikzentrale.v1";
   const DEFAULT_CLIENT = "c93b2446e6e147968e9d525728d1e989";
   const PENDING = "musikzentrale.pending";
+  const KIDKEY = "musikzentrale.kid";
   const API = "https://api.spotify.com/v1";
   const SCOPES = [
     "user-read-playback-state",
     "user-modify-playback-state",
     "user-read-currently-playing",
     "user-read-private",
+    "user-read-recently-played",
     "playlist-read-private",
     "playlist-read-collaborative"
   ].join(" ");
@@ -267,6 +351,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   const live = {};          // roomId -> { player, devices, playlists, error, busy }
   let demo = false;
   let pickEmoji = EMOJIS[0];
+  let kidRoomId = (() => { try { return localStorage.getItem(KIDKEY) || ""; } catch { return ""; } })();
+  const kidRoom = () => kidRoomId ? cfg.rooms.find(r => r.id === kidRoomId) : null;
+  const shownRooms = () => { const k = kidRoom(); return k ? [k] : cfg.rooms; };
 
   function toast(text) {
     const t = $("#toast"); t.textContent = text; t.classList.add("show");
@@ -395,6 +482,22 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         api(room, "GET", "/me/player/devices")
       ]);
       L.player = player; L.fetchedAt = Date.now(); L.devices = dev?.devices || []; L.error = "";
+      // Lautstärke-Grenze durchsetzen
+      const pv = player?.device?.volume_percent;
+      if (room.maxVol && room.maxVol < 100 && player?.device?.id === room.deviceId && pv > room.maxVol) {
+        api(room, "PUT", `/me/player/volume?volume_percent=${room.maxVol}&` + devQ(room))
+          .then(() => toast(room.name + ": Lautstärke auf " + room.maxVol + " % begrenzt")).catch(() => {});
+        player.device.volume_percent = room.maxVol;
+      }
+      // Warteschlange
+      if (player?.device?.id === room.deviceId && player.item) {
+        api(room, "GET", "/me/player/queue").then(q => {
+          const nq = (q?.queue || []).slice(0, 3);
+          const sig = nq.map(x => x.uri).join();
+          if (sig !== (L.queue || []).map(x => x.uri).join()) { L.queue = nq; renderRoom(room); }
+        }).catch(() => {});
+      } else L.queue = [];
+      if (L.recentOpen) loadRecent(room, true);
       if (!L.playlists) {
         api(room, "GET", "/me/playlists?limit=50")
           .then(p => { L.playlists = p?.items?.filter(Boolean) || []; renderRoom(room); })
@@ -406,7 +509,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     renderRoom(room);
   }
 
-  function refreshAll() { cfg.rooms.forEach(refreshRoom); }
+  function refreshAll() { shownRooms().forEach(refreshRoom); }
 
   /* ---------- Aktionen ---------- */
   async function act(room, fn, okText) {
@@ -470,6 +573,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       return act(room, () => api(room, "PUT", `/me/player/repeat?state=${nextState}&` + devQ(room)), label);
     },
     volume(room, v) {
+      if (room.maxVol && v > room.maxVol) { v = room.maxVol; toast("Maximal " + v + " % erlaubt"); }
       if (demo) { live[room.id].player.device.volume_percent = v; return; }
       return act(room, () => api(room, "PUT", `/me/player/volume?volume_percent=${v}&` + devQ(room)));
     },
@@ -478,8 +582,41 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       if (demo) return act(room, () => { const p = live[room.id].player; p.is_playing = true; p.item.name = "Aus: " + uri; }, "Playlist gestartet");
       return act(room, () => playOnBox(room, { context_uri: uri }), "Playlist gestartet");
     },
+    night(room) {
+      if (!room.deviceId) { toast("Erst eine Box auswählen"); return; }
+      const n = nightCfg(room);
+      const start = () => { room.sleep = { end: Date.now() + n.min * 60000, startVol: n.vol }; save(); };
+      if (demo) return act(room, () => {
+        const p = live[room.id].player; p.is_playing = true; p.device.volume_percent = n.vol;
+        if (n.uri) p.item.name = n.name; start();
+      }, "🌙 Gute Nacht – " + n.min + " Minuten");
+      return act(room, async () => {
+        const L = live[room.id] || {};
+        const playingHere = L.player?.is_playing && L.player.device?.id === room.deviceId;
+        await api(room, "PUT", `/me/player/volume?volume_percent=${n.vol}&` + devQ(room)).catch(() => {});
+        if (n.uri) await playOnBox(room, { context_uri: n.uri });
+        else if (!playingHere) await playOnBox(room);
+        await api(room, "PUT", `/me/player/volume?volume_percent=${n.vol}&` + devQ(room)).catch(() => {});
+        start();
+      }, "🌙 Gute Nacht – " + n.min + " Minuten");
+    },
+    cancelSleep(room) { delete room.sleep; save(); renderRoom(room); toast("Timer beendet"); },
+    queue(room, x) {
+      const L = live[room.id] || {};
+      const active = L.player?.item && L.player.device?.id === room.deviceId;
+      if (!active) return playItem(room, x);
+      if (demo) return act(room, () => { L.queue = [...(L.queue || []), { name: x.name, uri: x.name, artists: x.artists }].slice(0, 3); }, "Kommt als Nächstes: " + x.name);
+      return act(room, async () => {
+        let uris = [x.uri];
+        if (x.kind === "album") {
+          const t = await api(room, "GET", `/albums/${x.id}/tracks?limit=50`);
+          uris = (t?.items || []).map(i => i.uri);
+        }
+        for (const u of uris) await api(room, "POST", "/me/player/queue?uri=" + encodeURIComponent(u) + "&" + devQ(room));
+      }, "Kommt als Nächstes: " + x.name);
+    },
     stopAll() {
-      cfg.rooms.forEach(room => {
+      shownRooms().forEach(room => {
         const L = live[room.id];
         if (L?.player?.is_playing && L.player.device?.id === room.deviceId) {
           if (demo) { L.player.is_playing = false; renderRoom(room); }
@@ -490,6 +627,96 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     }
   };
 
+
+  /* ---------- Gute Nacht ---------- */
+  function nightCfg(room) {
+    const n = room.night || {};
+    return { uri: n.uri || "", name: n.name || "", vol: n.vol || 20, min: n.min || 30 };
+  }
+  let sleepBusy = false;
+  async function sleepTick() {
+    if (sleepBusy) return; sleepBusy = true;
+    try {
+      for (const room of cfg.rooms) {
+        const sl = room.sleep; if (!sl) continue;
+        const rem = sl.end - Date.now();
+        const p = live[room.id]?.player;
+        if (rem <= 0) {
+          delete room.sleep; save();
+          if (demo) { if (p) { p.is_playing = false; p.device.volume_percent = sl.startVol; } }
+          else {
+            await api(room, "PUT", "/me/player/pause?" + devQ(room)).catch(() => {});
+            // Lautstärke für morgen wieder zurückstellen
+            await api(room, "PUT", `/me/player/volume?volume_percent=${sl.startVol}&` + devQ(room)).catch(() => {});
+          }
+          toast("🌙 Gute Nacht, " + room.name + "!");
+          if (demo) renderRoom(room); else refreshRoom(room);
+        } else if (rem <= 60000) {
+          const target = Math.max(3, Math.round(sl.startVol * rem / 60000));
+          if (sl.lastVol == null || sl.lastVol - target >= 3) {
+            sl.lastVol = target;
+            if (demo) { if (p) p.device.volume_percent = target; }
+            else await api(room, "PUT", `/me/player/volume?volume_percent=${target}&` + devQ(room)).catch(() => {});
+          }
+        }
+      }
+    } finally { sleepBusy = false; }
+  }
+  setInterval(sleepTick, 5000);
+  function sleepLabel(room) {
+    const rem = Math.max(0, room.sleep.end - Date.now());
+    return rem < 60000 ? "🌙 wird leiser…" : "🌙 noch " + Math.ceil(rem / 60000) + " Min.";
+  }
+
+  /* ---------- Lieblinge ---------- */
+  function midImg(x) {
+    const imgs = x.images?.length ? x.images : x.album?.images || [];
+    return imgs.length ? imgs[Math.min(1, imgs.length - 1)].url : "";
+  }
+  const favKey = x => x.uri || x.name;
+  function isFav(room, x) { return (room.favs || []).some(f => f.uri === favKey(x)); }
+  function toggleFav(room, x) {
+    room.favs ||= [];
+    if (isFav(room, x)) { room.favs = room.favs.filter(f => f.uri !== favKey(x)); toast("Aus Lieblingen entfernt"); }
+    else { room.favs.push({ uri: favKey(x), name: x.name, img: midImg(x), kind: x.kind }); toast("♥ " + x.name + " ist jetzt ein Liebling"); }
+    save(); renderRoom(room);
+  }
+  function playFav(room, f) {
+    playItem(room, { kind: f.kind, uri: f.uri, name: f.name, artists: [] });
+  }
+
+  /* ---------- Zuletzt gehört ---------- */
+  async function loadRecent(room, quiet) {
+    const L = live[room.id] ||= {};
+    if (demo) { L.recent = demoSongs.map(([n, a]) => ({ name: n, sub: a, uri: n, kind: "track", img: "" })); if (!quiet) renderRoom(room); return; }
+    if (!hasScope(room, "user-read-recently-played")) { L.recent = null; L.recentNeedsLogin = true; if (!quiet) renderRoom(room); return; }
+    try {
+      const j = await api(room, "GET", "/me/player/recently-played?limit=20");
+      const seen = new Set(), out = [];
+      for (const it of j?.items || []) {
+        const t = it.track; if (!t) continue;
+        const ctx = it.context && ["album", "playlist"].includes(it.context.type) ? it.context : null;
+        const key = ctx ? ctx.uri : t.uri;
+        if (seen.has(key)) continue; seen.add(key);
+        out.push(ctx && ctx.type === "album"
+          ? { kind: "album", uri: ctx.uri, name: t.album?.name || t.name, sub: "Album · " + (t.artists || []).map(a => a.name).join(", "), img: pickImg(t) }
+          : ctx ? { kind: "playlist", uri: ctx.uri, name: t.name, sub: "aus einer Playlist · " + (t.artists || []).map(a => a.name).join(", "), img: pickImg(t), ctx: ctx.uri, track: t.uri }
+          : { kind: "track", uri: t.uri, name: t.name, sub: (t.artists || []).map(a => a.name).join(", "), img: pickImg(t) });
+        if (out.length >= 8) break;
+      }
+      const sig = out.map(x => x.uri).join();
+      const changed = sig !== (L.recent || []).map(x => x.uri).join();
+      L.recent = out; L.recentNeedsLogin = false;
+      if (changed || !quiet) renderRoom(room);
+    } catch (e) { L.recent = []; L.recentErr = e.message; if (!quiet) renderRoom(room); }
+  }
+  function playRecent(room, x) {
+    if (x.ctx && !demo) {
+      if (!room.deviceId) { toast("Erst eine Box auswählen"); return; }
+      return act(room, () => playOnBox(room, { context_uri: x.ctx, offset: { uri: x.track } }), "▶ " + x.name);
+    }
+    playItem(room, x);
+  }
 
   /* ---------- Icons ---------- */
   const IC = {
@@ -502,6 +729,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     vol: '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
     speaker: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="3"/><circle cx="12" cy="14" r="3.5"/><circle cx="12" cy="6.5" r="1" fill="currentColor"/></svg>',
     search: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>',
+    dots: '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>',
     note: '<svg width="40%" height="40%" viewBox="0 0 24 24" fill="currentColor"><path d="M9 18V6l11-2v12" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>'
   };
   const ROOM_COLORS = ["#7d2c9c", "#1e5a8c", "#a0263f", "#1d7a4c", "#b0560e", "#4b3fa8"];
@@ -516,6 +744,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   // Fortschrittsbalken jede Sekunde weiterlaufen lassen, ohne die Karte neu zu zeichnen
   setInterval(() => {
     cfg.rooms.forEach(room => {
+      const sEl = document.querySelector(`#room-${room.id} [data-sleep]`);
+      if (sEl && room.sleep) sEl.textContent = sleepLabel(room);
+    });
+    cfg.rooms.forEach(room => {
       const L = live[room.id]; const el = document.getElementById("room-" + room.id);
       if (!L?.player?.item || !el || !L.onBox) return;
       const ms = progressOf(L), dur = L.player.item.duration_ms || 1;
@@ -528,7 +760,15 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   /* ---------- Darstellung ---------- */
   function render() {
     const main = $("#rooms");
-    $("#subtitle").textContent = demo ? "Demo-Modus" : "Eltern-Dashboard";
+    const kid = kidRoom();
+    document.body.classList.toggle("kid", !!kid);
+    $("#subtitle").textContent = demo ? "Demo-Modus" : kid ? "Musik für " + kid.name : "Eltern-Dashboard";
+    if (kid) {
+      main.innerHTML = `<div class="greet">Hallo ${esc(kid.name)}! ${esc(kid.emoji || "")}</div>
+        <section class="room" id="room-${esc(kid.id)}" style="--rc:${roomColor(kid)}"><div class="room-main"></div>${searchHTML(kid)}</section>`;
+      renderRoom(kid); bindSearch(kid);
+      return;
+    }
     if (!cfg.rooms.length) {
       main.innerHTML = `<div class="empty">Noch keine Zimmer eingerichtet.<br>Trag in den Einstellungen deine Client-ID ein und verbinde das erste Kinderkonto.<br>
         <button class="btn" data-open-settings>Einrichten</button></div>`;
@@ -647,13 +887,21 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (!S.results.length) { box.innerHTML = `<div class="msg info">Nichts gefunden. Anders schreiben oder Filter ändern?</div>`; return; }
     box.innerHTML = S.results.map((x, i) => {
       const img = pickImg(x);
-      return `<button class="res" data-i="${i}">
+      const canQ = x.kind === "track" || x.kind === "album";
+      return `<div class="res" role="button" tabindex="0" data-i="${i}">
         <span class="thumb ${x.kind === "artist" ? "round" : ""}" style="${img ? `background-image:url('${esc(img)}')` : ""}">${img ? "" : "♪"}</span>
         <span class="grow"><b>${esc(x.name)}</b><small>${esc([KIND[x.kind], subline(x)].filter(Boolean).join(" · "))}</small></span>
+        ${x.kind !== "artist" ? `<button class="mini ${isFav(room, x) ? "on" : ""}" data-fav title="Als Liebling merken">${isFav(room, x) ? "♥" : "♡"}</button>` : ""}
+        ${canQ ? `<button class="mini" data-qadd title="Als Nächstes spielen">＋</button>` : ""}
         <span class="play">${IC.play}</span>
-      </button>`;
+      </div>`;
     }).join("");
-    box.querySelectorAll(".res").forEach(b => b.onclick = () => playItem(room, S.results[+b.dataset.i]));
+    box.querySelectorAll(".res").forEach(b => b.onclick = e => {
+      const x = S.results[+b.dataset.i];
+      if (e.target.closest("[data-fav]")) { toggleFav(room, x); showResults(room); return; }
+      if (e.target.closest("[data-qadd]")) { actions.queue(room, x); return; }
+      playItem(room, x);
+    });
   }
 
   function playItem(room, x) {
@@ -720,6 +968,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         <div class="avatar">${esc(room.emoji || "🎵")}</div>
         <div class="room-title"><small>Kinderzimmer</small><b>${esc(room.name)}</b></div>
         <div class="acct" title="Spotify-Konto">${esc(room.account || "")}</div>
+        <button class="iconbtn sm" data-room-menu aria-label="Zimmer-Einstellungen">${IC.dots}</button>
       </div>
       <div class="art" style="${img ? `background-image:url('${esc(img)}')` : ""}">${img ? "" : IC.note}</div>
       <div class="meta"><div class="t">
@@ -734,9 +983,30 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         <button class="ctl" data-act="next" ${canCtl && onBox ? "" : "disabled"} aria-label="Weiter">${IC.next}</button>
         <button class="ctl sm ${rep !== "off" ? "on" : ""}" data-act="repeat" ${canCtl && onBox ? "" : "disabled"} aria-label="Wiederholen">${IC.repeat}${rep === "track" ? '<span class="one">1</span>' : ""}</button>
       </div>
-      <div class="vol">${IC.vol}<input type="range" min="0" max="100" step="5" value="${vol}" style="--p:${vol}%" data-vol ${canCtl ? "" : "disabled"}><output>${vol}</output></div>
+      <div class="vol">${IC.vol}<input type="range" min="0" max="${room.maxVol || 100}" step="5" value="${Math.min(vol, room.maxVol || 100)}" style="--p:${Math.min(100, vol / (room.maxVol || 100) * 100)}%" data-vol ${canCtl ? "" : "disabled"}><output>${vol}</output></div>
       <div class="device ${devCls}">${IC.speaker}<span>${esc(devLine)}</span></div>
+      <div class="extras">
+        ${room.sleep ? `<span class="pill"><span data-sleep>${sleepLabel(room)}</span><button data-act="cancelSleep" aria-label="Timer beenden">✕</button></span>`
+          : `<button class="btn ghost night" data-act="night" ${canCtl ? "" : "disabled"}>🌙 Gute Nacht</button>`}
+        ${room.maxVol && room.maxVol < 100 ? `<span class="capbadge">max. ${room.maxVol} %</span>` : ""}
+      </div>
       ${msg}
+      ${onBox && L.queue?.length ? `<div class="sect"><small>Als Nächstes</small>${L.queue.map(q => {
+        const qi = q.album?.images || q.images || []; const qimg = qi.length ? qi[qi.length - 1].url : "";
+        return `<div class="qitem"><span class="thumb" style="${qimg ? `background-image:url('${esc(qimg)}')` : ""}">${qimg ? "" : "♪"}</span><span>${esc(q.name)} <i>· ${esc((q.artists || []).map(a => a.name).join(", ") || q.show?.name || "")}</i></span></div>`;
+      }).join("")}</div>` : ""}
+      ${room.favs?.length ? `<div class="sect"><small>♥ Lieblinge</small><div class="favs">${room.favs.map((f, i) => `
+        <button class="fav" data-favplay="${i}" ${canCtl ? "" : "disabled"}><span class="thumb" style="${f.img ? `background-image:url('${esc(f.img)}')` : ""}">${f.img ? "" : "♪"}</span><b>${esc(f.name)}</b></button>`).join("")}</div></div>` : ""}
+      <details class="sect recent" data-recent ${L.recentOpen ? "open" : ""}><summary>Zuletzt gehört</summary>
+        ${!L.recentOpen ? "" : L.recentNeedsLogin
+          ? `<div class="msg warn">Dafür braucht die Anmeldung eine neue Berechtigung. <button class="btn" style="margin-top:8px;width:100%" data-relogin-recent>Einmal neu anmelden</button></div>`
+          : !L.recent ? `<div class="msg info">Lädt…</div>`
+          : !L.recent.length ? `<div class="msg info">${esc(L.recentErr || "Noch nichts gehört.")}</div>`
+          : L.recent.map((x, i) => `<div class="res" role="button" tabindex="0" data-recentplay="${i}">
+              <span class="thumb" style="${x.img ? `background-image:url('${esc(x.img)}')` : ""}">${x.img ? "" : "♪"}</span>
+              <span class="grow"><b>${esc(x.name)}</b><small>${esc(x.sub || "")}</small></span>
+              <span class="play">${IC.play}</span></div>`).join("")}
+      </details>
       <div class="pl">
         <select data-pl ${canCtl ? "" : "disabled"}><option value="">${L.playlists ? (lists ? "Eigene Playlist wählen…" : "Keine eigenen Playlists") : "Playlists laden…"}</option>${lists}</select>
         <button class="btn round" data-act="playlist" ${canCtl ? "" : "disabled"} aria-label="Playlist abspielen">${IC.play}</button>
@@ -748,11 +1018,92 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       else actions[a](room);
     });
     const range = el.querySelector("[data-vol]"), out = el.querySelector("output");
-    range.oninput = () => { out.textContent = range.value; range.style.setProperty("--p", range.value + "%"); };
+    range.oninput = () => { out.textContent = range.value; range.style.setProperty("--p", (range.value / range.max * 100) + "%"); };
     range.onchange = () => actions.volume(room, +range.value);
     const pick = el.querySelector("[data-pick]");
     if (pick) pick.onclick = e => { e.preventDefault(); openDevices(room); };
+    el.querySelector("[data-room-menu]").onclick = () => openRoomSet(room);
+    el.querySelectorAll("[data-favplay]").forEach(b => b.onclick = () => playFav(room, room.favs[+b.dataset.favplay]));
+    el.querySelectorAll("[data-recentplay]").forEach(b => b.onclick = () => playRecent(room, L.recent[+b.dataset.recentplay]));
+    const rl = el.querySelector("[data-relogin-recent]");
+    if (rl) rl.onclick = () => startLogin({ id: room.id, name: room.name, emoji: room.emoji });
+    const det = el.querySelector("[data-recent]");
+    det.ontoggle = () => {
+      const L2 = live[room.id] ||= {};
+      if (det.open === !!L2.recentOpen) return;
+      L2.recentOpen = det.open;
+      if (det.open) { L2.recent = null; renderRoom(room); loadRecent(room); }
+    };
   }
+
+  /* ---------- Zimmer-Einstellungen ---------- */
+  let rsRoom = null;
+  function openRoomSet(room) {
+    rsRoom = room;
+    const L = live[room.id] || {};
+    const n = nightCfg(room);
+    $("#rsTitle").textContent = (room.emoji || "") + " " + room.name;
+    const mx = room.maxVol || 100;
+    $("#rsMax").value = mx; $("#rsMax").style.setProperty("--p", (mx - 10) / 90 * 100 + "%"); $("#rsMaxOut").textContent = mx === 100 ? "aus" : mx + " %";
+    $("#rsNightVol").value = n.vol; $("#rsNightVol").style.setProperty("--p", (n.vol - 5) / 55 * 100 + "%"); $("#rsNightVolOut").textContent = n.vol + " %";
+    $("#rsNightMin").value = String(n.min);
+    const opts = [`<option value="">Laufende Musik weiterspielen</option>`];
+    if (room.favs?.length) opts.push(`<optgroup label="Lieblinge">${room.favs.filter(f => f.kind !== "track").map(f => `<option value="${esc(f.uri)}">${esc(f.name)}</option>`).join("")}</optgroup>`);
+    if (L.playlists?.length) opts.push(`<optgroup label="Playlists">${L.playlists.map(p => `<option value="${esc(p.uri)}">${esc(p.name)}</option>`).join("")}</optgroup>`);
+    if (n.uri && !opts.join("").includes(`value="${esc(n.uri)}"`)) opts.push(`<option value="${esc(n.uri)}">${esc(n.name || n.uri)}</option>`);
+    $("#rsNightUri").innerHTML = opts.join(""); $("#rsNightUri").value = n.uri;
+    renderFavList();
+    $("#roomset").classList.add("show");
+  }
+  function renderFavList() {
+    const room = rsRoom;
+    $("#rsFavs").innerHTML = room.favs?.length ? room.favs.map((f, i) => `<div class="item">
+        <span class="thumb" style="${f.img ? `background-image:url('${esc(f.img)}')` : ""}">${f.img ? "" : "♪"}</span>
+        <div class="grow"><b>${esc(f.name)}</b><small>${esc(KIND[f.kind] || "")}</small></div>
+        ${i > 0 ? `<button class="btn ghost" data-favup="${i}" title="Nach vorne">↑</button>` : ""}
+        <button class="btn danger" data-favdel="${i}">✕</button></div>`).join("")
+      : `<div class="msg info">Noch keine Lieblinge. In der Suche auf ♡ tippen.</div>`;
+  }
+  function saveRoomSet() {
+    const room = rsRoom; if (!room) return;
+    const mx = +$("#rsMax").value; room.maxVol = mx >= 100 ? 0 : mx;
+    const sel = $("#rsNightUri");
+    room.night = { uri: sel.value, name: sel.value ? sel.options[sel.selectedIndex].text : "", vol: +$("#rsNightVol").value, min: +$("#rsNightMin").value };
+    save(); renderRoom(room);
+    if (!demo && room.maxVol) refreshRoom(room);
+  }
+  function closeRoomSet() { saveRoomSet(); $("#roomset").classList.remove("show"); }
+  $("#rsMax").oninput = e => { const v = +e.target.value; e.target.style.setProperty("--p", (v - 10) / 90 * 100 + "%"); $("#rsMaxOut").textContent = v >= 100 ? "aus" : v + " %"; };
+  $("#rsNightVol").oninput = e => { const v = +e.target.value; e.target.style.setProperty("--p", (v - 5) / 55 * 100 + "%"); $("#rsNightVolOut").textContent = v + " %"; };
+  $("#rsClose").onclick = closeRoomSet;
+  $("#roomset").addEventListener("click", e => {
+    const t = e.target;
+    if (t === $("#roomset")) closeRoomSet();
+    if (t.dataset.favdel) { rsRoom.favs.splice(+t.dataset.favdel, 1); save(); renderFavList(); renderRoom(rsRoom); }
+    if (t.dataset.favup) { const i = +t.dataset.favup; const f = rsRoom.favs.splice(i, 1)[0]; rsRoom.favs.splice(i - 1, 0, f); save(); renderFavList(); renderRoom(rsRoom); }
+  });
+  $("#rsKidHere").onclick = () => {
+    saveRoomSet(); $("#roomset").classList.remove("show");
+    setKid(rsRoom.id); toast("Kinder-Ansicht. Zurück: Logo 3 Sek. gedrückt halten");
+  };
+  $("#rsKidQR").onclick = () => { saveRoomSet(); $("#roomset").classList.remove("show"); openShare(rsRoom); };
+
+  /* ---------- Kinder-Ansicht ---------- */
+  function setKid(id) {
+    kidRoomId = id || "";
+    try { id ? localStorage.setItem(KIDKEY, id) : localStorage.removeItem(KIDKEY); } catch {}
+    render(); refreshAll();
+  }
+  (() => {
+    const logo = document.querySelector(".logo"); let t = null;
+    const stop = () => { clearTimeout(t); t = null; };
+    logo.addEventListener("pointerdown", () => {
+      if (!kidRoomId) return;
+      t = setTimeout(() => { setKid(""); toast("Eltern-Ansicht"); }, 3000);
+    });
+    ["pointerup", "pointerleave", "pointercancel"].forEach(ev => logo.addEventListener(ev, stop));
+    logo.addEventListener("contextmenu", e => { if (kidRoomId) e.preventDefault(); });
+  })();
 
   /* ---------- Einstellungen ---------- */
   function renderSettings() {
@@ -779,7 +1130,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (t.dataset.emoji) { pickEmoji = t.dataset.emoji; renderSettings(); }
     if (t.dataset.del) {
       const r = cfg.rooms.find(x => x.id === t.dataset.del);
-      if (r && confirmInline(t)) { cfg.rooms = cfg.rooms.filter(x => x !== r); delete live[r.id]; save(); renderSettings(); render(); }
+      if (r && confirmInline(t)) { if (kidRoomId === r.id) setKid(""); cfg.rooms = cfg.rooms.filter(x => x !== r); delete live[r.id]; save(); renderSettings(); render(); }
     }
     if (t.dataset.box) { const r = cfg.rooms.find(x => x.id === t.dataset.box); closeSettings(); openDevices(r); }
     if (t.dataset.relogin) { const r = cfg.rooms.find(x => x.id === t.dataset.relogin); startLogin({ id: r.id, name: r.name, emoji: r.emoji }); }
@@ -815,15 +1166,22 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   /* ---------- Übertragen (QR) ---------- */
   const b64u = str => btoa(unescape(encodeURIComponent(str))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
   const unb64u = str => decodeURIComponent(escape(atob(str.replace(/-/g, "+").replace(/_/g, "/"))));
+  let shareKid = null;
   function shareLink() {
-    const data = { v: 1, c: cfg.clientId, r: cfg.rooms.filter(r => r.token?.refresh).map(r => ({
+    const rooms = shareKid ? [shareKid] : cfg.rooms;
+    const data = { v: 1, c: cfg.clientId, k: shareKid ? shareKid.id : undefined, r: rooms.filter(r => r.token?.refresh).map(r => ({
       i: r.id, n: r.name, e: r.emoji, a: r.account || "", d: r.deviceId || "", dn: r.deviceName || "",
-      t: r.token.refresh, s: r.token.scope || "" })) };
+      t: r.token.refresh, s: r.token.scope || "", m: r.maxVol || 0, nt: r.night, f: (r.favs || []).slice(0, 12) })) };
     return REDIRECT + "#setup=" + b64u(JSON.stringify(data));
   }
-  function openShare() {
+  function openShare(kidFor) {
+    shareKid = kidFor && kidFor.id ? kidFor : null;
     if (demo) { toast("Erst die Demo beenden"); return; }
-    if (!cfg.rooms.some(r => r.token?.refresh)) { toast("Noch kein Zimmer verbunden"); return; }
+    if (!(shareKid ? [shareKid] : cfg.rooms).some(r => r.token?.refresh)) { toast("Noch kein Zimmer verbunden"); return; }
+    $("#shareTitle").textContent = shareKid ? "Kinder-Tablet für " + shareKid.name : "Auf anderes Gerät übertragen";
+    $("#shareText").textContent = shareKid
+      ? "Scanne den Code mit dem Tablet. Es öffnet sich direkt die Kinder-Ansicht – nur mit " + shareKid.name + "s Zimmer."
+      : "Scanne den Code mit der Handy-Kamera. Alle Zimmer und Boxen sind dort sofort eingerichtet – ohne neue Anmeldung.";
     const qr = qrcode(0, "L"); qr.addData(shareLink()); qr.make();
     $("#qrBox").innerHTML = qr.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
     closeSettings(); $("#share").classList.add("show");
@@ -838,15 +1196,16 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       if (d.c) cfg.clientId = d.c;
       (d.r || []).forEach(x => {
         const room = { id: x.i, name: x.n, emoji: x.e, account: x.a, deviceId: x.d, deviceName: x.dn,
-          token: { access: "", refresh: x.t, expires: 0, scope: x.s } };
+          token: { access: "", refresh: x.t, expires: 0, scope: x.s }, maxVol: x.m || 0, night: x.nt, favs: x.f || [] };
         const k = cfg.rooms.findIndex(r => r.id === room.id);
         if (k >= 0) cfg.rooms[k] = room; else cfg.rooms.push(room);
       });
+      if (d.k) { kidRoomId = d.k; try { localStorage.setItem(KIDKEY, d.k); } catch {} }
       save();
       setTimeout(() => toast("Eingerichtet: " + (d.r || []).map(x => x.n).join(", ")), 300);
     } catch { setTimeout(() => toast("Übertragungs-Code ungültig"), 300); }
   }
-  $("#shareBtn").onclick = openShare;
+  $("#shareBtn").onclick = () => openShare();
   $("#shareClose").onclick = closeShare;
   $("#share").addEventListener("click", e => { if (e.target === $("#share")) closeShare(); });
   $("#copyLink").onclick = async () => {
@@ -893,13 +1252,16 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   function startDemo() {
     demo = true; realCfg = cfg;
     cfg = { clientId: "", rooms: [
-      { id: "d1", name: "Zimmer Mia", emoji: "🦄", account: "mia.kids", deviceId: "e1", deviceName: "Echo Dot Mia" },
+      { id: "d1", name: "Zimmer Mia", emoji: "🦄", account: "mia.kids", deviceId: "e1", deviceName: "Echo Dot Mia", maxVol: 60,
+        favs: [{ uri: "f1", name: "Bibi Blocksberg", kind: "album", img: "" }, { uri: "f2", name: "Einschlafmusik", kind: "playlist", img: "" }, { uri: "f3", name: "Die drei ??? Kids", kind: "album", img: "" }],
+        night: { uri: "f2", name: "Einschlafmusik", vol: 20, min: 30 } },
       { id: "d2", name: "Zimmer Ben", emoji: "🦖", account: "ben.kids", deviceId: "e2", deviceName: "Echo Ben" }
     ]};
     cfg.rooms.forEach((r, i) => {
       live[r.id] = {
         devices: [{ id: r.deviceId, name: r.deviceName }],
         playlists: [{ name: "Lieblingslieder", uri: "Lieblingslieder" }, { name: "Einschlafmusik", uri: "Einschlafmusik" }, { name: "Hörspiele", uri: "Hörspiele" }],
+        queue: i === 0 ? [{ name: "Dino-Rock", artists: [{ name: "T-Rex & Freunde" }] }, { name: "Gute Nacht", artists: [{ name: "Sandmann-Chor" }] }] : [],
         player: { _i: i, is_playing: i === 0, progress_ms: 64000, shuffle_state: false, repeat_state: "off", device: { id: r.deviceId, volume_percent: 35 + i * 20 },
           item: { name: demoSongs[i][0], artists: [{ name: demoSongs[i][1] }], duration_ms: 180000, album: { images: [] } } }
       };
