@@ -171,7 +171,16 @@
   .fav .thumb{width:86px;height:86px;border-radius:6px;box-shadow:0 4px 12px rgba(0,0,0,.4);font-size:26px}
   .fav b{display:block;font-size:12px;font-weight:600;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .fav:active .thumb{transform:scale(.95)}
-  .res .mini{width:34px;height:34px;border-radius:50%;border:none;background:transparent;color:var(--muted);cursor:pointer;font-size:18px;flex:none}
+  /* Lesbarkeit Ergebnislisten: 2-zeilige Titel, Play auf dem Cover statt extra Knopf */
+  .res{gap:10px}
+  .res .grow b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.25;font-size:14.5px}
+  .res .play{display:none}
+  .res .thumb{position:relative;overflow:hidden}
+  .res .thumb::after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.45) center/22px no-repeat
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='white'%3E%3Cpath d='M8 5.1v13.8c0 .8.9 1.3 1.6.8l10.4-6.9a1 1 0 0 0 0-1.6L9.6 4.3C8.9 3.8 8 4.3 8 5.1z'/%3E%3C/svg%3E");
+    opacity:0;transition:opacity .15s}
+  .res:hover .thumb::after,.res:active .thumb::after{opacity:1}
+  .res .mini{width:30px;height:30px;font-size:16px !important;border-radius:50%;border:none;background:transparent;color:var(--muted);cursor:pointer;font-size:18px;flex:none}
   .res .mini:hover{color:#fff;background:rgba(255,255,255,.1)}
   .res .mini.on{color:var(--accent)}
   .res{user-select:none}
