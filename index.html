@@ -462,7 +462,15 @@
       if (demo) items = demoSearch(q);
       else {
         const type = FILTERS.find(f => f[0] === S.filter)[2];
-        const j = await api(room, "GET", `/search?q=${encodeURIComponent(q)}&type=${type}&limit=8&market=from_token`);
+        const path = `/search?q=${encodeURIComponent(q)}&type=${type}&limit=8&market=DE`;
+        let j;
+        try { j = await api(room, "GET", path); }
+        catch (e) {
+          // Spotify meldet diesen Fehler manchmal grundlos – einmal kurz warten und nochmal versuchen
+          if (e.status !== 403) throw e;
+          await new Promise(r => setTimeout(r, 800));
+          j = await api(room, "GET", path);
+        }
         const take = (list, kind) => (list?.items || []).filter(Boolean).map(x => ({ ...x, kind }));
         items = [
           ...take(j?.albums, "album"), ...take(j?.playlists, "playlist"),
